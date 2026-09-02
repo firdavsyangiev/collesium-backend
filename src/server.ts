@@ -4,9 +4,14 @@ import app from "./app";
 
 const port = process.env.PORT ?? 3001;
 const mongoUrl = process.env.MONGO_URL;
+const jwtSecret = process.env.JWT_SECRET;
 
 if (!mongoUrl) {
   throw new Error("MONGO_URL is not defined in the .env file");
+}
+
+if (!jwtSecret) {
+  throw new Error("JWT_SECRET is not defined in the .env file");
 }
 
 mongoose

@@ -1,4 +1,5 @@
 import { ObjectId } from "mongoose";
+import { Request } from "express";
 
 export enum MemberType {
   USER = "USER",
@@ -41,7 +42,7 @@ export interface LoginInput {
 }
 
 export interface MemberUpdateInput {
-  _id: ObjectId;
+  _id?: ObjectId;
   memberStatus?: MemberStatus;
   memberNick?: string;
   memberPhone?: string;
@@ -50,4 +51,8 @@ export interface MemberUpdateInput {
   memberPoints?: number;
   memberAddress?: string;
   memberDesc?: string;
+}
+
+export interface ExtendedRequest extends Request {
+  member?: Member;
 }

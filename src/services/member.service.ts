@@ -5,8 +5,10 @@ import {
   Member,
   MemberInput,
   MemberStatus,
+  MemberUpdateInput,
 } from "../types/member";
 import AppError from "../utils/app-error";
+import { Types } from "mongoose";
 
 class MemberService {
   private readonly memberModel;
@@ -81,6 +83,47 @@ class MemberService {
     delete result.memberPassword;
 
     return result;
+  }
+
+  public async getMemberById(memberId: string): Promise<Member> {
+    if (!Types.ObjectId.isValid(memberId)) {
+      throw new AppError(401, "Authentication token is invalid");
+    }
+
+    const member = await this.memberModel
+      .findOne({ _id: memberId, memberStatus: MemberStatus.ACTIVE })
+      .lean()
+      .exec();
+
+    if (!member) throw new AppError(401, "Member is not active");
+    return member as Member;
+  }
+
+  public async updateMember(
+    memberId: string,
+    input: MemberUpdateInput,
+  ): Promise<Member> {
+    const update: MemberUpdateInput = {};
+    if (input.memberNick !== undefined) update.memberNick = input.memberNick;
+    if (input.memberPhone !== undefined) update.memberPhone = input.memberPhone;
+    if (input.memberAddress !== undefined)
+      update.memberAddress = input.memberAddress;
+    if (input.memberDesc !== undefined) update.memberDesc = input.memberDesc;
+    if (input.memberImage !== undefined) update.memberImage = input.memberImage;
+    if (input.memberPassword)
+      update.memberPassword = await bcrypt.hash(input.memberPassword, 10);
+
+    try {
+      const member = await this.memberModel
+        .findByIdAndUpdate(memberId, update, { new: true, runValidators: true })
+        .lean()
+        .exec();
+      if (!member) throw new AppError(404, "Member was not found");
+      return member as Member;
+    } catch (error) {
+      if (error instanceof AppError) throw error;
+      throw new AppError(409, "Member nickname or phone number is in use");
+    }
   }
 }
 
