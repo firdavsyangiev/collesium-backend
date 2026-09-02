@@ -1,6 +1,7 @@
 import * as bcrypt from "bcryptjs";
 import MemberModel from "../models/member.model";
 import { Member, MemberInput } from "../types/member";
+import AppError from "../utils/app-error";
 
 class MemberService {
   private readonly memberModel;
@@ -21,14 +22,21 @@ class MemberService {
       .exec();
 
     if (existingMember) {
-      throw new Error("Member nickname or phone number is already in use");
+      throw new AppError(
+        409,
+        "Member nickname or phone number is already in use",
+      );
     }
 
     const salt = await bcrypt.genSalt();
     const memberPassword = await bcrypt.hash(input.memberPassword, salt);
     const createdMember = await this.memberModel.create({
-      ...input,
+      memberNick: input.memberNick,
+      memberPhone: input.memberPhone,
       memberPassword,
+      memberImage: input.memberImage,
+      memberAddress: input.memberAddress,
+      memberDesc: input.memberDesc,
     });
     const member = createdMember.toObject() as Member;
 
