@@ -5,6 +5,7 @@ import validateSignup from "./utils/validate-signup";
 import makeUploader from "./utils/uploader";
 import productController from "./controllers/product.controller";
 import orderController from "./controllers/order.controller";
+import communityController from "./controllers/community.controller";
 
 const router = Router();
 
@@ -23,6 +24,38 @@ router.patch(
   makeUploader("members").single("memberImage"),
   memberController.updateMember,
 );
+
+/** Community */
+router.get("/articles", communityController.getArticles);
+router.get(
+  "/articles/:id",
+  memberController.retrieveAuth,
+  communityController.getArticle,
+);
+router.post(
+  "/articles",
+  memberController.verifyAuth,
+  makeUploader("articles").array("articleImage", 5),
+  communityController.createArticle,
+);
+router.patch(
+  "/articles/:id",
+  memberController.verifyAuth,
+  makeUploader("articles").array("articleImage", 5),
+  communityController.updateArticle,
+);
+router.post(
+  "/articles/:id/like",
+  memberController.verifyAuth,
+  communityController.toggleArticleLike,
+);
+router.post(
+  "/members/:id/follow",
+  memberController.verifyAuth,
+  communityController.toggleFollow,
+);
+router.get("/members/:id/followers", communityController.getFollowers);
+router.get("/members/:id/following", communityController.getFollowing);
 
 /** Order */
 router.post("/orders", memberController.verifyAuth, orderController.createOrder);

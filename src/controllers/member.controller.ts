@@ -68,6 +68,22 @@ const memberController = {
     next();
   },
 
+  retrieveAuth: async (req: ExtendedRequest, _res: Response, next: NextFunction) => {
+    try {
+      const authorization = req.headers.authorization;
+      const token = authorization?.startsWith("Bearer ")
+        ? authorization.slice(7)
+        : req.cookies?.accessToken;
+      if (token) {
+        const payload = authService.checkAuth(token);
+        req.member = await memberService.getMemberById(payload._id);
+      }
+    } catch (_error) {
+      req.member = undefined;
+    }
+    next();
+  },
+
   logout: (_req: Request, res: Response) => {
     res.clearCookie("accessToken", cookieOptions);
     res.status(200).json({ logout: true });
