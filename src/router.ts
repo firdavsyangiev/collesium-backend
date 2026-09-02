@@ -24,6 +24,7 @@ router.patch(
   makeUploader("members").single("memberImage"),
   memberController.updateMember,
 );
+router.get("/members/top", memberController.getTopUsers);
 
 /** Community */
 router.get("/articles", communityController.getArticles);
@@ -56,6 +57,7 @@ router.post(
 );
 router.get("/members/:id/followers", communityController.getFollowers);
 router.get("/members/:id/following", communityController.getFollowing);
+router.get("/members/:id", memberController.getPublicMember);
 
 /** Order */
 router.post("/orders", memberController.verifyAuth, orderController.createOrder);
@@ -80,7 +82,11 @@ router.patch(
 
 /** Product */
 router.get("/products", productController.getProducts);
-router.get("/products/:id", productController.getProduct);
+router.get(
+  "/products/:id",
+  memberController.retrieveAuth,
+  productController.getProduct,
+);
 router.get(
   "/admin/products",
   memberController.verifyAuth,

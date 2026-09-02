@@ -163,6 +163,25 @@ class MemberService {
       .lean()) as Member[];
   }
 
+  public async getTopUsers(): Promise<Partial<Member>[]> {
+    return this.memberModel
+      .find({ memberType: MemberType.USER, memberStatus: MemberStatus.ACTIVE })
+      .select("memberNick memberImage memberPoints memberAddress memberDesc")
+      .sort({ memberPoints: -1, createdAt: 1 })
+      .limit(4)
+      .lean();
+  }
+
+  public async getPublicMember(id: string): Promise<Partial<Member>> {
+    if (!Types.ObjectId.isValid(id)) throw new AppError(400, "Invalid member id");
+    const member = await this.memberModel
+      .findOne({ _id: id, memberType: MemberType.USER, memberStatus: MemberStatus.ACTIVE })
+      .select("memberNick memberImage memberPoints memberAddress memberDesc createdAt")
+      .lean();
+    if (!member) throw new AppError(404, "Member was not found");
+    return member as Partial<Member>;
+  }
+
   public async updateUserStatus(id: string, status: MemberStatus): Promise<Member> {
     if (!Types.ObjectId.isValid(id)) throw new AppError(400, "Invalid member id");
     if (!Object.values(MemberStatus).includes(status))

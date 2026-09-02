@@ -8,6 +8,8 @@ import {
   ProductUpdateInput,
 } from "../types/product";
 import AppError from "../utils/app-error";
+import ViewModel from "../models/view.model";
+import { InteractionGroup } from "../types/community";
 
 class ProductService {
   private readonly productModel = ProductModel;
@@ -37,14 +39,24 @@ class ProductService {
       .exec()) as Product[];
   }
 
-  public async getProduct(id: string): Promise<Product> {
+  public async getProduct(id: string, memberId?: string): Promise<Product> {
     if (!Types.ObjectId.isValid(id)) throw new AppError(400, "Invalid product id");
     const product = await this.productModel
       .findOne({ _id: id, productStatus: ProductStatus.PROCESS })
-      .lean()
       .exec();
     if (!product) throw new AppError(404, "Product was not found");
-    return product as Product;
+    if (memberId) {
+      const view = await ViewModel.updateOne(
+        { memberId, viewRefId: id, viewGroup: InteractionGroup.PRODUCT },
+        { $setOnInsert: { memberId, viewRefId: id, viewGroup: InteractionGroup.PRODUCT } },
+        { upsert: true },
+      );
+      if (view.upsertedCount > 0) {
+        product.productView += 1;
+        await product.save();
+      }
+    }
+    return product.toObject() as Product;
   }
 
   public async getAllProducts(): Promise<Product[]> {

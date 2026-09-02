@@ -93,6 +93,22 @@ const memberController = {
     res.status(200).json({ member: req.member });
   },
 
+  getTopUsers: async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      res.status(200).json(await memberService.getTopUsers());
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  getPublicMember: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      res.status(200).json(await memberService.getPublicMember(String(req.params.id)));
+    } catch (error) {
+      next(error);
+    }
+  },
+
   updateMember: async (
     req: ExtendedRequest,
     res: Response,

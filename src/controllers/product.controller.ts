@@ -7,6 +7,7 @@ import {
   ProductSize,
   ProductUpdateInput,
 } from "../types/product";
+import { ExtendedRequest } from "../types/member";
 
 const productService = new ProductService();
 
@@ -41,9 +42,14 @@ const productController = {
     }
   },
 
-  getProduct: async (req: Request, res: Response, next: NextFunction) => {
+  getProduct: async (req: ExtendedRequest, res: Response, next: NextFunction) => {
     try {
-      res.status(200).json(await productService.getProduct(String(req.params.id)));
+      res.status(200).json(
+        await productService.getProduct(
+          String(req.params.id),
+          req.member?._id.toString(),
+        ),
+      );
     } catch (error) {
       next(error);
     }
