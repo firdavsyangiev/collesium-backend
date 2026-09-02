@@ -1,5 +1,5 @@
 import express from "express";
-import memberRouter from "./routes/member.routes";
+import router from "./router";
 import errorHandler from "./utils/error-handler";
 
 const app = express();
@@ -7,7 +7,7 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use("/api/members", memberRouter);
+app.use("/api", router);
 
 app.get("/", (_req, res) => {
   res.json({ message: "Collesium backend is running" });
