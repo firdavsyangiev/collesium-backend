@@ -61,6 +61,13 @@ const memberController = {
     }
   },
 
+  verifyAdmin: (req: ExtendedRequest, _res: Response, next: NextFunction) => {
+    if (req.member?.memberType !== "ADMIN") {
+      return next(new AppError(403, "Admin access is required"));
+    }
+    next();
+  },
+
   logout: (_req: Request, res: Response) => {
     res.clearCookie("accessToken", cookieOptions);
     res.status(200).json({ logout: true });

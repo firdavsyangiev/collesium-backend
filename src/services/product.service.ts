@@ -1,0 +1,81 @@
+import { Types } from "mongoose";
+import ProductModel from "../models/product.model";
+import {
+  Product,
+  ProductInput,
+  ProductInquiry,
+  ProductStatus,
+  ProductUpdateInput,
+} from "../types/product";
+import AppError from "../utils/app-error";
+
+class ProductService {
+  private readonly productModel = ProductModel;
+
+  public async getProducts(inquiry: ProductInquiry): Promise<Product[]> {
+    const match: Record<string, unknown> = {
+      productStatus: ProductStatus.PROCESS,
+    };
+    if (inquiry.productCollection)
+      match.productCollection = inquiry.productCollection;
+    if (inquiry.productSize) match.productSize = inquiry.productSize;
+    if (inquiry.search)
+      match.productName = { $regex: inquiry.search, $options: "i" };
+    if (inquiry.minPrice !== undefined || inquiry.maxPrice !== undefined) {
+      const price: Record<string, number> = {};
+      if (inquiry.minPrice !== undefined) price.$gte = inquiry.minPrice;
+      if (inquiry.maxPrice !== undefined) price.$lte = inquiry.maxPrice;
+      match.productPrice = price;
+    }
+
+    return (await this.productModel
+      .find(match)
+      .sort({ [inquiry.order]: inquiry.direction })
+      .skip((inquiry.page - 1) * inquiry.limit)
+      .limit(inquiry.limit)
+      .lean()
+      .exec()) as Product[];
+  }
+
+  public async getProduct(id: string): Promise<Product> {
+    if (!Types.ObjectId.isValid(id)) throw new AppError(400, "Invalid product id");
+    const product = await this.productModel
+      .findOne({ _id: id, productStatus: ProductStatus.PROCESS })
+      .lean()
+      .exec();
+    if (!product) throw new AppError(404, "Product was not found");
+    return product as Product;
+  }
+
+  public async getAllProducts(): Promise<Product[]> {
+    return (await this.productModel.find().sort({ createdAt: -1 }).lean().exec()) as Product[];
+  }
+
+  public async createProduct(input: ProductInput): Promise<Product> {
+    try {
+      return (await this.productModel.create(input)).toObject() as Product;
+    } catch (_error) {
+      throw new AppError(400, "Product could not be created");
+    }
+  }
+
+  public async updateProduct(
+    id: string,
+    input: ProductUpdateInput,
+  ): Promise<Product> {
+    if (!Types.ObjectId.isValid(id)) throw new AppError(400, "Invalid product id");
+    try {
+      const product = await this.productModel
+        .findByIdAndUpdate(id, input, { new: true, runValidators: true })
+        .lean()
+        .exec();
+      if (!product) throw new AppError(404, "Product was not found");
+      return product as Product;
+    } catch (error) {
+      if (error instanceof AppError) throw error;
+      throw new AppError(400, "Product could not be updated");
+    }
+  }
+}
+
+export default ProductService;
