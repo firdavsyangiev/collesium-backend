@@ -6,6 +6,7 @@ import morgan from "morgan";
 import session from "express-session";
 import ConnectMongoDB from "connect-mongodb-session";
 import routerAdmin from "./router-admin";
+import AppError from "./utils/app-error";
 import router from "./router";
 import errorHandler from "./utils/error-handler";
 
@@ -55,6 +56,10 @@ app.use("/admin", routerAdmin);
 
 app.get("/", (_req, res) => {
   res.json({ message: "Collesium backend is running" });
+});
+
+app.use((_req, _res, next) => {
+  next(new AppError(404, "Route was not found"));
 });
 
 app.use(errorHandler);
