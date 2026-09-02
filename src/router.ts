@@ -4,6 +4,7 @@ import validateLogin from "./utils/validate-login";
 import validateSignup from "./utils/validate-signup";
 import makeUploader from "./utils/uploader";
 import productController from "./controllers/product.controller";
+import orderController from "./controllers/order.controller";
 
 const router = Router();
 
@@ -21,6 +22,27 @@ router.patch(
   memberController.verifyAuth,
   makeUploader("members").single("memberImage"),
   memberController.updateMember,
+);
+
+/** Order */
+router.post("/orders", memberController.verifyAuth, orderController.createOrder);
+router.get("/orders", memberController.verifyAuth, orderController.getMyOrders);
+router.patch(
+  "/orders/:id/cancel",
+  memberController.verifyAuth,
+  orderController.cancelOrder,
+);
+router.get(
+  "/admin/orders",
+  memberController.verifyAuth,
+  memberController.verifyAdmin,
+  orderController.getAllOrders,
+);
+router.patch(
+  "/admin/orders/:id/status",
+  memberController.verifyAuth,
+  memberController.verifyAdmin,
+  orderController.updateOrderStatus,
 );
 
 /** Product */
