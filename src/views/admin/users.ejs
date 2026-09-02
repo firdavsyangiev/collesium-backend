@@ -1,0 +1,5 @@
+<%- include("includes/header") %><h1>Users</h1>
+<% if (query.error) { %><p class="error"><%= query.error %></p><% } %>
+<table><thead><tr><th>Name</th><th>Phone</th><th>Status</th><th>Points</th><th>Action</th></tr></thead><tbody>
+<% users.forEach(function(user) { %><tr><td><%= user.memberNick %></td><td><%= user.memberPhone %></td><td><%= user.memberStatus %></td><td><%= user.memberPoints %></td><td><form method="post" action="/admin/users/<%= user._id %>/status"><select name="memberStatus"><% Object.values(MemberStatus).forEach(function(status) { %><option value="<%= status %>" <%= status === user.memberStatus ? "selected" : "" %>><%= status %></option><% }) %></select><button>Save</button></form></td></tr><% }) %>
+</tbody></table><%- include("includes/footer") %>

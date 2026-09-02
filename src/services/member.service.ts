@@ -5,6 +5,7 @@ import {
   Member,
   MemberInput,
   MemberStatus,
+  MemberType,
   MemberUpdateInput,
 } from "../types/member";
 import AppError from "../utils/app-error";
@@ -124,6 +125,57 @@ class MemberService {
       if (error instanceof AppError) throw error;
       throw new AppError(409, "Member nickname or phone number is in use");
     }
+  }
+
+  public async createFirstAdmin(input: MemberInput): Promise<Member> {
+    const existingAdmin = await this.memberModel.exists({ memberType: MemberType.ADMIN });
+    if (existingAdmin) throw new AppError(409, "Admin account already exists");
+    const memberPassword = await bcrypt.hash(input.memberPassword, 10);
+    try {
+      const admin = await this.memberModel.create({
+        memberType: MemberType.ADMIN,
+        memberNick: input.memberNick,
+        memberPhone: input.memberPhone,
+        memberPassword,
+        memberImage: input.memberImage,
+        memberAddress: input.memberAddress,
+        memberDesc: input.memberDesc,
+      });
+      const result = admin.toObject() as Member;
+      delete result.memberPassword;
+      return result;
+    } catch (_error) {
+      throw new AppError(400, "Admin account could not be created");
+    }
+  }
+
+  public async adminLogin(input: LoginInput): Promise<Member> {
+    const member = await this.login(input);
+    if (member.memberType !== MemberType.ADMIN)
+      throw new AppError(403, "Admin access is required");
+    return member;
+  }
+
+  public async getUsers(): Promise<Member[]> {
+    return (await this.memberModel
+      .find({ memberType: MemberType.USER })
+      .sort({ createdAt: -1 })
+      .lean()) as Member[];
+  }
+
+  public async updateUserStatus(id: string, status: MemberStatus): Promise<Member> {
+    if (!Types.ObjectId.isValid(id)) throw new AppError(400, "Invalid member id");
+    if (!Object.values(MemberStatus).includes(status))
+      throw new AppError(400, "Invalid member status");
+    const member = await this.memberModel
+      .findOneAndUpdate(
+        { _id: id, memberType: MemberType.USER },
+        { memberStatus: status },
+        { new: true, runValidators: true },
+      )
+      .lean();
+    if (!member) throw new AppError(404, "Member was not found");
+    return member as Member;
   }
 }
 

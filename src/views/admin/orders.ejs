@@ -1,0 +1,4 @@
+<%- include("includes/header") %><h1>Orders</h1>
+<% if (query.error) { %><p class="error"><%= query.error %></p><% } %>
+<table><thead><tr><th>Order</th><th>Member</th><th>Items</th><th>Total</th><th>Status</th><th>Next status</th></tr></thead><tbody><% orders.forEach(function(order) { %><tr><td><%= order._id %></td><td><%= order.memberId %></td><td><%= order.orderItems.length %></td><td>$<%= order.orderTotal %></td><td><%= order.orderStatus %></td><td><% if(order.orderStatus === OrderStatus.PAUSE) { %><form method="post" action="/admin/orders/<%= order._id %>/status"><input type="hidden" name="orderStatus" value="PROCESS"><button>Start processing</button></form><% } else if(order.orderStatus === OrderStatus.PROCESS) { %><form method="post" action="/admin/orders/<%= order._id %>/status"><input type="hidden" name="orderStatus" value="FINISH"><button>Finish order</button></form><% } %></td></tr><% }) %></tbody></table>
+<%- include("includes/footer") %>

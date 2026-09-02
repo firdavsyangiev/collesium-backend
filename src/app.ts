@@ -3,11 +3,21 @@ import path from "path";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import morgan from "morgan";
+import session from "express-session";
+import ConnectMongoDB from "connect-mongodb-session";
+import routerAdmin from "./router-admin";
 import router from "./router";
 import errorHandler from "./utils/error-handler";
 
 const app = express();
+const MongoDBStore = ConnectMongoDB(session);
+const sessionStore = new MongoDBStore({
+  uri: String(process.env.MONGO_URL),
+  databaseName: "Collesium",
+  collection: "sessions",
+});
 
+app.use(express.static(path.join(process.cwd(), "src", "public")));
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -19,8 +29,29 @@ app.use(
 );
 app.use(cookieParser());
 app.use(morgan(":method :url :status :response-time ms"));
+app.use((req, res, next) => {
+  res.locals.query = req.query;
+  next();
+});
+app.use(
+  session({
+    secret: String(process.env.SESSION_SECRET),
+    cookie: {
+      maxAge: 24 * 60 * 60 * 1000,
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    },
+    store: sessionStore,
+    resave: false,
+    saveUninitialized: false,
+  }),
+);
 
 app.use("/api", router);
+app.set("views", path.join(process.cwd(), "src", "views"));
+app.set("view engine", "ejs");
+app.use("/admin", routerAdmin);
 
 app.get("/", (_req, res) => {
   res.json({ message: "Collesium backend is running" });

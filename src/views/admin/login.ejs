@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Login</title><link rel="stylesheet" href="/admin.css"></head>
+<body><main class="auth panel"><h1>Admin Login</h1>
+<% if (query.error) { %><p class="error"><%= query.error %></p><% } %>
+<form method="post" action="/admin/login"><label>Phone number</label><input name="memberPhone" required><label>Password</label><input type="password" name="memberPassword" required><button type="submit">Login</button></form>
+<a href="/admin/signup">Create the first admin</a></main></body></html>
