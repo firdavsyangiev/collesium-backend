@@ -36,7 +36,7 @@ export interface Member {
 }
 
 export interface LoginInput {
-  memberNick: string;
+  memberPhone: string;
   memberPassword: string;
 }
 

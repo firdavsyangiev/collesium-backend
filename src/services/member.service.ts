@@ -1,6 +1,11 @@
 import * as bcrypt from "bcryptjs";
 import MemberModel from "../models/member.model";
-import { Member, MemberInput } from "../types/member";
+import {
+  LoginInput,
+  Member,
+  MemberInput,
+  MemberStatus,
+} from "../types/member";
 import AppError from "../utils/app-error";
 
 class MemberService {
@@ -43,6 +48,39 @@ class MemberService {
     delete member.memberPassword;
 
     return member;
+  }
+
+  public async login(input: LoginInput): Promise<Member> {
+    const member = await this.memberModel
+      .findOne({
+        memberPhone: input.memberPhone,
+        memberStatus: { $ne: MemberStatus.DELETE },
+      })
+      .select("+memberPassword")
+      .exec();
+
+    if (!member) {
+      throw new AppError(404, "Member with this phone number was not found");
+    }
+
+    if (member.memberStatus === MemberStatus.BLOCK) {
+      throw new AppError(403, "Member is blocked");
+    }
+
+    const isPasswordCorrect = await bcrypt.compare(
+      input.memberPassword,
+      member.memberPassword,
+    );
+
+    if (!isPasswordCorrect) {
+      throw new AppError(401, "Password is incorrect");
+    }
+
+    const result = member.toObject() as Member;
+
+    delete result.memberPassword;
+
+    return result;
   }
 }
 
