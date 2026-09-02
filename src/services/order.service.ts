@@ -2,6 +2,7 @@ import mongoose, { Types } from "mongoose";
 import OrderItemModel from "../models/order-item.model";
 import OrderModel from "../models/order.model";
 import ProductModel from "../models/product.model";
+import MemberModel from "../models/member.model";
 import { Order, OrderInquiry, OrderItemRequest, OrderStatus } from "../types/order";
 import { ProductStatus } from "../types/product";
 import AppError from "../utils/app-error";
@@ -171,6 +172,12 @@ class OrderService {
       { new: true, runValidators: true },
     ).lean();
     if (!order) throw new AppError(409, "Order status changed, please try again");
+    if (status === OrderStatus.PROCESS) {
+      await MemberModel.updateOne(
+        { _id: order.memberId },
+        { $inc: { memberPoints: 1 } },
+      );
+    }
     return order as Order;
   }
 }
