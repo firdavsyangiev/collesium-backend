@@ -1,5 +1,6 @@
 import * as bcrypt from "bcryptjs";
 import MemberModel from "../models/member.model";
+import OrderModel from "../models/order.model";
 import {
   LoginInput,
   Member,
@@ -7,7 +8,9 @@ import {
   MemberStatus,
   MemberType,
   MemberUpdateInput,
+  TopBuyer,
 } from "../types/member";
+import { OrderStatus } from "../types/order";
 import AppError from "../utils/app-error";
 import { Types } from "mongoose";
 
@@ -170,6 +173,45 @@ class MemberService {
       .sort({ memberPoints: -1, createdAt: 1 })
       .limit(4)
       .lean();
+  }
+
+  public async getTopBuyers(): Promise<TopBuyer[]> {
+    return OrderModel.aggregate<TopBuyer>([
+      { $match: { orderStatus: OrderStatus.FINISH } },
+      {
+        $group: {
+          _id: "$memberId",
+          orderCount: { $sum: 1 },
+          totalSpent: { $sum: "$orderTotal" },
+        },
+      },
+      {
+        $lookup: {
+          from: "members",
+          localField: "_id",
+          foreignField: "_id",
+          as: "member",
+        },
+      },
+      { $unwind: "$member" },
+      {
+        $match: {
+          "member.memberType": MemberType.USER,
+          "member.memberStatus": MemberStatus.ACTIVE,
+        },
+      },
+      { $sort: { totalSpent: -1, orderCount: -1, _id: 1 } },
+      { $limit: 3 },
+      {
+        $project: {
+          _id: "$member._id",
+          memberNick: "$member.memberNick",
+          memberImage: "$member.memberImage",
+          orderCount: 1,
+          totalSpent: 1,
+        },
+      },
+    ]).exec();
   }
 
   public async getPublicMember(id: string): Promise<Partial<Member>> {

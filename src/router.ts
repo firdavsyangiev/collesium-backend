@@ -25,6 +25,7 @@ router.patch(
   memberController.updateMember,
 );
 router.get("/members/top", memberController.getTopUsers);
+router.get("/members/top-buyers", memberController.getTopBuyers);
 
 /** Community */
 router.get("/articles", communityController.getArticles);

@@ -101,6 +101,14 @@ const memberController = {
     }
   },
 
+  getTopBuyers: async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      res.status(200).json(await memberService.getTopBuyers());
+    } catch (error) {
+      next(error);
+    }
+  },
+
   getPublicMember: async (req: Request, res: Response, next: NextFunction) => {
     try {
       res.status(200).json(await memberService.getPublicMember(String(req.params.id)));

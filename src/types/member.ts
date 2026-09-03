@@ -53,6 +53,14 @@ export interface MemberUpdateInput {
   memberDesc?: string;
 }
 
+export interface TopBuyer {
+  _id: ObjectId;
+  memberNick: string;
+  memberImage?: string;
+  orderCount: number;
+  totalSpent: number;
+}
+
 export interface ExtendedRequest extends Request {
   member?: Member;
 }
