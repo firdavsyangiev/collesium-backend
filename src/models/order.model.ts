@@ -11,6 +11,9 @@ const orderSchema = new Schema(
       default: OrderStatus.PAUSE,
     },
     memberId: { type: Schema.Types.ObjectId, required: true, ref: "Member" },
+    recipientName: { type: String, required: true, trim: true, maxlength: 80 },
+    recipientPhone: { type: String, required: true, trim: true, maxlength: 24 },
+    deliveryAddress: { type: String, required: true, trim: true, maxlength: 300 },
   },
   { timestamps: true, collection: "orders" },
 );

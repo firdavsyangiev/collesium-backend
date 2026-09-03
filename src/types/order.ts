@@ -13,6 +13,13 @@ export interface OrderItemRequest {
   itemQuantity: number;
 }
 
+export interface OrderCreateInput {
+  items: OrderItemRequest[];
+  recipientName: string;
+  recipientPhone: string;
+  deliveryAddress: string;
+}
+
 export interface OrderItem {
   _id: ObjectId;
   itemQuantity: number;
@@ -27,6 +34,9 @@ export interface Order {
   orderDelivery: number;
   orderStatus: OrderStatus;
   memberId: ObjectId;
+  recipientName: string;
+  recipientPhone: string;
+  deliveryAddress: string;
   orderItems?: OrderItem[];
   productData?: Product[];
   createdAt: Date;

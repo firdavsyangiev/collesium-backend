@@ -3,20 +3,31 @@ import OrderItemModel from "../models/order-item.model";
 import OrderModel from "../models/order.model";
 import ProductModel from "../models/product.model";
 import MemberModel from "../models/member.model";
-import { Order, OrderInquiry, OrderItemRequest, OrderStatus } from "../types/order";
+import { Order, OrderCreateInput, OrderInquiry, OrderStatus } from "../types/order";
 import { ProductStatus } from "../types/product";
 import AppError from "../utils/app-error";
 
 class OrderService {
   public async createOrder(
     memberId: string,
-    input: OrderItemRequest[],
+    input: OrderCreateInput,
   ): Promise<Order> {
-    if (!Array.isArray(input) || input.length === 0)
+    const itemsInput = input?.items;
+    const recipientName = String(input?.recipientName ?? "").trim();
+    const recipientPhone = String(input?.recipientPhone ?? "").trim();
+    const deliveryAddress = String(input?.deliveryAddress ?? "").trim();
+
+    if (!Array.isArray(itemsInput) || itemsInput.length === 0)
       throw new AppError(400, "Order items are required");
+    if (recipientName.length < 2 || recipientName.length > 80)
+      throw new AppError(400, "Recipient name must be between 2 and 80 characters");
+    if (!/^[+0-9()\s-]{7,24}$/.test(recipientPhone))
+      throw new AppError(400, "Enter a valid recipient phone number");
+    if (deliveryAddress.length < 10 || deliveryAddress.length > 300)
+      throw new AppError(400, "Delivery address must be between 10 and 300 characters");
 
     const quantities = new Map<string, number>();
-    for (const item of input) {
+    for (const item of itemsInput) {
       if (!mongoose.Types.ObjectId.isValid(item.productId))
         throw new AppError(400, "Invalid product id");
       if (!Number.isInteger(item.itemQuantity) || item.itemQuantity < 1)
@@ -54,7 +65,14 @@ class OrderService {
 
       const orderDelivery = subtotal < 100 ? 5 : 0;
       const [order] = await OrderModel.create(
-        [{ orderTotal: subtotal + orderDelivery, orderDelivery, memberId }],
+        [{
+          orderTotal: subtotal + orderDelivery,
+          orderDelivery,
+          memberId,
+          recipientName,
+          recipientPhone,
+          deliveryAddress,
+        }],
         { session },
       );
       await OrderItemModel.insertMany(
