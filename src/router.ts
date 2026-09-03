@@ -6,8 +6,12 @@ import makeUploader from "./utils/uploader";
 import productController from "./controllers/product.controller";
 import orderController from "./controllers/order.controller";
 import communityController from "./controllers/community.controller";
+import contactController from "./controllers/contact.controller";
 
 const router = Router();
+
+/** Contact */
+router.post("/contact", contactController.createMessage);
 
 /** Member */
 router.post("/members/signup", validateSignup, memberController.signup);
