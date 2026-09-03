@@ -9,8 +9,13 @@
   <div class="admin-field"><label for="product-name">PRODUCT NAME</label><input id="product-name" name="productName" placeholder="e.g. Titan Performance Shoes" required></div>
   <div class="admin-field"><label for="product-collection">CATEGORY</label><select name="productCollection" id="product-collection" required><option value="APPAREL">APPAREL</option><option value="FOOTWEAR">FOOTWEAR</option><option value="NUTRITION">NUTRITION</option><option value="EQUIPMENT">EQUIPMENT</option><option value="ACCESSORIES">ACCESSORIES</option><option value="OTHER">OTHER</option></select></div>
   <div class="admin-field"><label for="product-price">UNIT PRICE ($)</label><input id="product-price" type="number" step="0.01" min="0" name="productPrice" placeholder="99.00" required></div>
-  <div class="admin-field"><label for="product-stock">STOCK LEFT</label><input id="product-stock" type="number" min="0" name="productLeftCount" placeholder="100" required></div>
-  <div class="admin-field"><label for="product-size">SIZE</label><select name="productSize" id="product-size" required></select></div>
+  <div class="admin-field" id="product-stock-field"><label for="product-stock">STOCK LEFT</label><input id="product-stock" type="number" min="0" name="productLeftCount" placeholder="100" required></div>
+  <input type="hidden" name="productSize" value="ONE_SIZE">
+  <fieldset class="admin-field full variant-field" id="variant-field" hidden>
+    <legend>SIZE VARIANTS &amp; STOCK</legend>
+    <p>Select every size you want to sell and enter its available stock.</p>
+    <div class="variant-grid" id="variant-grid"></div>
+  </fieldset>
   <div class="admin-field" id="product-volume-field" hidden><label for="product-volume">NUTRITION VOLUME</label><select name="productVolume" id="product-volume" disabled><option value="0.5">0.5 KG</option><option value="1">1 KG</option><option value="1.2">1.2 KG</option><option value="1.5">1.5 KG</option><option value="2">2 KG</option></select></div>
   <div class="admin-field full"><label for="product-description">PRODUCT DESCRIPTION</label><textarea id="product-description" name="productDesc" placeholder="Provide a detailed description of the product..." required></textarea></div>
   <div class="admin-field full"><label>PRODUCT IMAGES (UP TO 5)</label><label class="image-upload"><input id="product-images" type="file" name="productImages" accept="image/*" multiple><div><span class="material-symbols-outlined">add_a_photo</span><span>SELECT PRODUCT IMAGES</span></div></label><p class="selected-files" id="selected-files">No images selected</p></div>
@@ -19,27 +24,41 @@
 
 <script>
   const collectionSelect = document.getElementById("product-collection");
-  const sizeSelect = document.getElementById("product-size");
+  const stockField = document.getElementById("product-stock-field");
+  const stockInput = document.getElementById("product-stock");
+  const variantField = document.getElementById("variant-field");
+  const variantGrid = document.getElementById("variant-grid");
   const volumeField = document.getElementById("product-volume-field");
   const volumeSelect = document.getElementById("product-volume");
   const imageInput = document.getElementById("product-images");
   const apparelSizes = ["XS", "SMALL", "MEDIUM", "LARGE", "XL", "XXL"];
   const footwearSizes = ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46"];
 
-  function replaceSizeOptions(values) {
-    sizeSelect.replaceChildren(...values.map(function(value) {
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = value.replace("ONE_SIZE", "ONE SIZE");
-      return option;
+  function replaceVariants(values) {
+    variantGrid.replaceChildren(...values.map(function(value) {
+      const label = document.createElement("label");
+      label.className = "variant-option";
+      label.innerHTML = '<span><input type="checkbox" name="variantSize" value="' + value + '"> ' + value + '</span><input type="number" min="0" name="stock_' + value + '" value="0" aria-label="Stock for size ' + value + '" disabled>';
+      const checkbox = label.querySelector('input[type="checkbox"]');
+      const stock = label.querySelector('input[type="number"]');
+      checkbox.addEventListener("change", function() {
+        stock.disabled = !checkbox.checked;
+        stock.required = checkbox.checked;
+        label.classList.toggle("selected", checkbox.checked);
+      });
+      return label;
     }));
   }
 
   function updateProductFields() {
     const collection = collectionSelect.value;
-    if (collection === "FOOTWEAR") replaceSizeOptions(footwearSizes);
-    else if (collection === "APPAREL") replaceSizeOptions(apparelSizes);
-    else replaceSizeOptions(["ONE_SIZE"]);
+    const sizes = collection === "FOOTWEAR" ? footwearSizes : collection === "APPAREL" ? apparelSizes : [];
+    const usesVariants = sizes.length > 0;
+    variantField.hidden = !usesVariants;
+    stockField.hidden = usesVariants;
+    stockInput.disabled = usesVariants;
+    stockInput.required = !usesVariants;
+    replaceVariants(sizes);
     const isNutrition = collection === "NUTRITION";
     volumeField.hidden = !isNutrition;
     volumeSelect.disabled = !isNutrition;
@@ -56,6 +75,12 @@
       : files.length
         ? files.map(function(file) { return file.name; }).join(", ")
         : "No images selected";
+  });
+  document.getElementById("product-form").addEventListener("submit", function(event) {
+    if (!variantField.hidden && !variantGrid.querySelector('input[type="checkbox"]:checked')) {
+      event.preventDefault();
+      window.alert("Select at least one size variant");
+    }
   });
   updateProductFields();
 </script>

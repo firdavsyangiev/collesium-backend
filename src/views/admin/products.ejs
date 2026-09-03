@@ -28,7 +28,7 @@
             <td><%= product.productSize === "ONE_SIZE" ? "ONE SIZE" : product.productSize %><% if(product.productCollection === "NUTRITION" && product.productVolume) { %> / <%= product.productVolume %> KG<% } %></td>
             <td><strong>$<%= Number(product.productPrice).toFixed(2) %></strong></td>
             <td><div class="stock-meter"><i style="--stock:<%= Math.min(product.productLeftCount, 100) %>%"></i><span><%= product.productLeftCount %></span></div></td>
-            <td><form class="inline-form" method="post" action="/admin/products/<%= product._id %>"><select name="productStatus"><% Object.values(ProductStatus).forEach(function(status) { %><option value="<%= status %>" <%= status === product.productStatus ? "selected" : "" %>><%= status %></option><% }) %></select><button>SAVE</button></form></td>
+            <td><form class="inline-form inventory-edit-form" method="post" action="/admin/products/<%= product._id %>"><label>STOCK<input type="number" min="0" name="productLeftCount" value="<%= product.productLeftCount %>" required></label><select name="productStatus"><% Object.values(ProductStatus).forEach(function(status) { %><option value="<%= status %>" <%= status === product.productStatus ? "selected" : "" %>><%= status %></option><% }) %></select><button>SAVE</button></form></td>
           </tr>
         <% }) %>
         <% if (!products.length) { %><tr><td class="admin-empty" colspan="7">No products found.</td></tr><% } %>

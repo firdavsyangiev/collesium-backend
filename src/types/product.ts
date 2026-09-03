@@ -75,6 +75,11 @@ export interface ProductUpdateInput extends Partial<ProductInput> {
   productStatus?: ProductStatus;
 }
 
+export interface ProductVariantInput {
+  productSize: ProductSize;
+  productLeftCount: number;
+}
+
 export interface ProductInquiry {
   page: number;
   limit: number;

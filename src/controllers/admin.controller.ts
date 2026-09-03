@@ -10,7 +10,7 @@ import {
   MemberType,
 } from "../types/member";
 import { OrderStatus } from "../types/order";
-import { ProductInput, ProductStatus } from "../types/product";
+import { ProductCollection, ProductInput, ProductSize, ProductStatus } from "../types/product";
 import AppError from "../utils/app-error";
 
 const memberService = new MemberService();
@@ -133,7 +133,25 @@ const adminController = {
       input.productImages = (req.files as Express.Multer.File[] | undefined)?.map(
         (file) => `/uploads/products/${file.filename}`,
       );
-      await productService.createProduct(input);
+      const usesSizes = [ProductCollection.APPAREL, ProductCollection.FOOTWEAR]
+        .includes(input.productCollection);
+      if (usesSizes) {
+        const requestedSizes = Array.isArray(req.body.variantSize)
+          ? req.body.variantSize
+          : req.body.variantSize
+            ? [req.body.variantSize]
+            : [];
+        await productService.createProductVariants(
+          input,
+          requestedSizes.map((size: string) => ({
+            productSize: size as ProductSize,
+            productLeftCount: Number(req.body[`stock_${size}`]),
+          })),
+        );
+      } else {
+        input.productLeftCount = Number(req.body.productLeftCount);
+        await productService.createProduct(input);
+      }
       res.redirect("/admin/products");
     } catch (error) {
       redirectWithError(res, "/admin/products", error);
