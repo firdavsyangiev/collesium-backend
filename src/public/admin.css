@@ -132,7 +132,9 @@ button, select { cursor: pointer; }
 .variant-option.selected { border-color: var(--admin-orange); background: #fff1eb; }
 .variant-option > span { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; font-weight: 800; }
 .variant-option > span input { width: 16px; height: 16px; accent-color: var(--admin-orange); }
-.variant-option > input { height: 39px; }
+.variant-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.variant-metrics label { display: grid; gap: 4px; color: var(--admin-muted); font-size: 8px; }
+.variant-metrics input { min-width: 0; height: 39px; padding: 0 7px; }
 .inventory-edit-form { min-width: 295px; }
 .inventory-edit-form label { display: flex; align-items: center; gap: 5px; color: var(--admin-muted); font-size: 8px; font-weight: 800; }
 .inventory-edit-form label input { width: 64px; height: 38px; padding: 0 7px; border: 1px solid var(--admin-border); }

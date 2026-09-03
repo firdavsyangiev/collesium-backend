@@ -151,6 +151,7 @@ const adminController = {
           requestedSizes.map((size: string) => ({
             productSize: size as ProductSize,
             productLeftCount: Number(req.body[`stock_${size}`]),
+            productPrice: Number(req.body[`price_${size}`]),
           })),
         );
       } else {

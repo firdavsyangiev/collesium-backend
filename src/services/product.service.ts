@@ -140,6 +140,8 @@ class ProductService {
         throw new AppError(400, "Product sizes must be valid and unique");
       if (!Number.isInteger(variant.productLeftCount) || variant.productLeftCount < 0)
         throw new AppError(400, "Variant stock must be a non-negative integer");
+      if (!Number.isFinite(variant.productPrice) || variant.productPrice < 0)
+        throw new AppError(400, "Variant price must be a non-negative number");
       uniqueSizes.add(variant.productSize);
     }
 

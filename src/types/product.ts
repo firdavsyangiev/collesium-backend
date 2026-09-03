@@ -70,6 +70,7 @@ export interface ProductUpdateInput extends Partial<ProductInput> {
 export interface ProductVariantInput {
   productSize: ProductSize;
   productLeftCount: number;
+  productPrice: number;
 }
 
 export interface ProductInquiry {
