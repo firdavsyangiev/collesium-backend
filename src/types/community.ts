@@ -1,4 +1,4 @@
-import { ObjectId } from "mongoose";
+import { Types } from "mongoose";
 
 export enum ArticleCategory {
   FREE = "FREE",
@@ -28,11 +28,11 @@ export interface ArticleInput {
 }
 
 export interface Article extends ArticleInput {
-  _id: ObjectId;
+  _id: Types.ObjectId;
   articleStatus: ArticleStatus;
   articleView: number;
   articleLikes: number;
-  memberId: ObjectId;
+  memberId: Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
 }

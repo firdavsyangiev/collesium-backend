@@ -9,8 +9,11 @@ import routerAdmin from "./router-admin";
 import AppError from "./utils/app-error";
 import router from "./router";
 import errorHandler from "./utils/error-handler";
+import securityHeaders from "./utils/security-headers";
 
 const app = express();
+app.disable("x-powered-by");
+if (process.env.NODE_ENV === "production") app.set("trust proxy", 1);
 const MongoDBStore = ConnectMongoDB(session);
 const sessionStore = new MongoDBStore({
   uri: String(process.env.MONGO_URL),
@@ -18,10 +21,11 @@ const sessionStore = new MongoDBStore({
   collection: "sessions",
 });
 
+app.use(securityHeaders);
 app.use(express.static(path.join(process.cwd(), "src", "public")));
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "100kb" }));
+app.use(express.urlencoded({ extended: true, limit: "100kb" }));
 app.use(
   cors({
     credentials: true,

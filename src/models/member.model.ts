@@ -19,12 +19,18 @@ const memberSchema = new Schema(
       type: String,
       index: { unique: true, sparse: true },
       required: true,
+      trim: true,
+      minlength: 2,
+      maxlength: 40,
     },
 
     memberPhone: {
       type: String,
       index: { unique: true, sparse: true },
       required: true,
+      trim: true,
+      maxlength: 24,
+      match: /^[+0-9()\s-]{7,24}$/,
     },
 
     memberPassword: {
@@ -44,10 +50,14 @@ const memberSchema = new Schema(
 
     memberAddress: {
       type: String,
+      trim: true,
+      maxlength: 300,
     },
 
     memberDesc: {
       type: String,
+      trim: true,
+      maxlength: 1000,
     },
   },
   { timestamps: true },

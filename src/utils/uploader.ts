@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
+import { randomUUID } from "crypto";
 import multer from "multer";
-import { v4 as uuid } from "uuid";
 import AppError from "./app-error";
 
 const makeUploader = (folder: string) => {
@@ -11,14 +11,19 @@ const makeUploader = (folder: string) => {
   const storage = multer.diskStorage({
     destination: (_req, _file, callback) => callback(null, destination),
     filename: (_req, file, callback) =>
-      callback(null, `${uuid()}${path.extname(file.originalname)}`),
+      callback(null, `${randomUUID()}${path.extname(file.originalname).toLowerCase()}`),
   });
 
   return multer({
     storage,
     limits: { fileSize: 5 * 1024 * 1024 },
     fileFilter: (_req, file, callback) => {
-      if (!file.mimetype.startsWith("image/")) {
+      const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+      const allowedExtensions = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif"]);
+      if (
+        !allowedTypes.has(file.mimetype.toLowerCase()) ||
+        !allowedExtensions.has(path.extname(file.originalname).toLowerCase())
+      ) {
         return callback(new AppError(400, "Only image files are allowed"));
       }
       callback(null, true);

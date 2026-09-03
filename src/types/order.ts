@@ -1,4 +1,4 @@
-import { ObjectId } from "mongoose";
+import { Types } from "mongoose";
 import { Product } from "./product";
 
 export enum OrderStatus {
@@ -21,19 +21,19 @@ export interface OrderCreateInput {
 }
 
 export interface OrderItem {
-  _id: ObjectId;
+  _id: Types.ObjectId;
   itemQuantity: number;
   itemPrice: number;
-  orderId: ObjectId;
-  productId: ObjectId;
+  orderId: Types.ObjectId;
+  productId: Types.ObjectId;
 }
 
 export interface Order {
-  _id: ObjectId;
+  _id: Types.ObjectId;
   orderTotal: number;
   orderDelivery: number;
   orderStatus: OrderStatus;
-  memberId: ObjectId;
+  memberId: Types.ObjectId;
   recipientName: string;
   recipientPhone: string;
   deliveryAddress: string;

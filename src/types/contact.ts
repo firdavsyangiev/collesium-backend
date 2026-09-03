@@ -1,4 +1,4 @@
-import { ObjectId } from "mongoose";
+import { Types } from "mongoose";
 
 export enum ContactStatus {
   NEW = "NEW",
@@ -12,7 +12,7 @@ export interface ContactInput {
 }
 
 export interface ContactMessage extends ContactInput {
-  _id: ObjectId;
+  _id: Types.ObjectId;
   contactStatus: ContactStatus;
   createdAt: Date;
   updatedAt: Date;

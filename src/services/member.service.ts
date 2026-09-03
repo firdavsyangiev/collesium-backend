@@ -13,6 +13,7 @@ import {
 import { OrderStatus } from "../types/order";
 import AppError from "../utils/app-error";
 import { Types } from "mongoose";
+import { validateLoginInput, validateSignupInput } from "../utils/validate-auth-input";
 
 class MemberService {
   private readonly memberModel;
@@ -22,6 +23,7 @@ class MemberService {
   }
 
   public async signup(input: MemberInput): Promise<Member> {
+    input = validateSignupInput(input);
     const existingMember = await this.memberModel
       .findOne({
         $or: [
@@ -57,6 +59,7 @@ class MemberService {
   }
 
   public async login(input: LoginInput): Promise<Member> {
+    input = validateLoginInput(input);
     const member = await this.memberModel
       .findOne({
         memberPhone: input.memberPhone,
@@ -66,7 +69,7 @@ class MemberService {
       .exec();
 
     if (!member) {
-      throw new AppError(404, "Member with this phone number was not found");
+      throw new AppError(401, "Phone number or password is incorrect");
     }
 
     if (member.memberStatus === MemberStatus.BLOCK) {
@@ -79,7 +82,7 @@ class MemberService {
     );
 
     if (!isPasswordCorrect) {
-      throw new AppError(401, "Password is incorrect");
+      throw new AppError(401, "Phone number or password is incorrect");
     }
 
     const result = member.toObject() as Member;
@@ -108,14 +111,28 @@ class MemberService {
     input: MemberUpdateInput,
   ): Promise<Member> {
     const update: MemberUpdateInput = {};
-    if (input.memberNick !== undefined) update.memberNick = input.memberNick;
-    if (input.memberPhone !== undefined) update.memberPhone = input.memberPhone;
+    if (input.memberNick !== undefined) {
+      const memberNick = String(input.memberNick).trim();
+      if (memberNick.length < 2 || memberNick.length > 40)
+        throw new AppError(400, "Member nickname must be between 2 and 40 characters");
+      update.memberNick = memberNick;
+    }
+    if (input.memberPhone !== undefined) {
+      const memberPhone = String(input.memberPhone).trim();
+      if (!/^[+0-9()\s-]{7,24}$/.test(memberPhone))
+        throw new AppError(400, "Enter a valid member phone number");
+      update.memberPhone = memberPhone;
+    }
     if (input.memberAddress !== undefined)
-      update.memberAddress = input.memberAddress;
-    if (input.memberDesc !== undefined) update.memberDesc = input.memberDesc;
+      update.memberAddress = String(input.memberAddress).trim().slice(0, 300);
+    if (input.memberDesc !== undefined)
+      update.memberDesc = String(input.memberDesc).trim().slice(0, 1000);
     if (input.memberImage !== undefined) update.memberImage = input.memberImage;
-    if (input.memberPassword)
+    if (input.memberPassword) {
+      if (input.memberPassword.length < 8 || input.memberPassword.length > 72)
+        throw new AppError(400, "Member password must be between 8 and 72 characters");
       update.memberPassword = await bcrypt.hash(input.memberPassword, 10);
+    }
 
     try {
       const member = await this.memberModel
@@ -131,6 +148,7 @@ class MemberService {
   }
 
   public async createFirstAdmin(input: MemberInput): Promise<Member> {
+    input = validateSignupInput(input);
     const existingAdmin = await this.memberModel.exists({ memberType: MemberType.ADMIN });
     if (existingAdmin) throw new AppError(409, "Admin account already exists");
     const memberPassword = await bcrypt.hash(input.memberPassword, 10);

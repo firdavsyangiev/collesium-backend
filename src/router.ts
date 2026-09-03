@@ -7,15 +7,26 @@ import productController from "./controllers/product.controller";
 import orderController from "./controllers/order.controller";
 import communityController from "./controllers/community.controller";
 import contactController from "./controllers/contact.controller";
+import { createRateLimiter } from "./utils/rate-limit";
 
 const router = Router();
+const authLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: "Too many authentication attempts. Please try again later",
+});
+const contactLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: "Too many contact messages. Please try again later",
+});
 
 /** Contact */
-router.post("/contact", contactController.createMessage);
+router.post("/contact", contactLimiter, contactController.createMessage);
 
 /** Member */
-router.post("/members/signup", validateSignup, memberController.signup);
-router.post("/members/login", validateLogin, memberController.login);
+router.post("/members/signup", authLimiter, validateSignup, memberController.signup);
+router.post("/members/login", authLimiter, validateLogin, memberController.login);
 router.post("/members/logout", memberController.logout);
 router.get(
   "/members/detail",

@@ -6,25 +6,19 @@ import MemberModel from "../models/member.model";
 import { Order, OrderCreateInput, OrderInquiry, OrderStatus } from "../types/order";
 import { ProductStatus } from "../types/product";
 import AppError from "../utils/app-error";
+import validateOrderInput from "../utils/validate-order-input";
 
 class OrderService {
   public async createOrder(
     memberId: string,
     input: OrderCreateInput,
   ): Promise<Order> {
-    const itemsInput = input?.items;
-    const recipientName = String(input?.recipientName ?? "").trim();
-    const recipientPhone = String(input?.recipientPhone ?? "").trim();
-    const deliveryAddress = String(input?.deliveryAddress ?? "").trim();
-
-    if (!Array.isArray(itemsInput) || itemsInput.length === 0)
-      throw new AppError(400, "Order items are required");
-    if (recipientName.length < 2 || recipientName.length > 80)
-      throw new AppError(400, "Recipient name must be between 2 and 80 characters");
-    if (!/^[+0-9()\s-]{7,24}$/.test(recipientPhone))
-      throw new AppError(400, "Enter a valid recipient phone number");
-    if (deliveryAddress.length < 10 || deliveryAddress.length > 300)
-      throw new AppError(400, "Delivery address must be between 10 and 300 characters");
+    const {
+      items: itemsInput,
+      recipientName,
+      recipientPhone,
+      deliveryAddress,
+    } = validateOrderInput(input);
 
     const quantities = new Map<string, number>();
     for (const item of itemsInput) {

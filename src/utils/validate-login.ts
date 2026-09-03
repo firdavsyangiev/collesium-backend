@@ -1,24 +1,18 @@
 import { NextFunction, Request, Response } from "express";
 import AppError from "./app-error";
+import { validateLoginInput } from "./validate-auth-input";
 
 const validateLogin = (
   req: Request,
   _res: Response,
   next: NextFunction,
 ) => {
-  const { memberPhone, memberPassword } = req.body;
-
-  if (typeof memberPhone !== "string" || !memberPhone.trim()) {
-    return next(new AppError(400, "Member phone number is required"));
+  try {
+    req.body = validateLoginInput(req.body);
+    next();
+  } catch (error) {
+    next(error instanceof AppError ? error : new AppError(400, "Invalid login input"));
   }
-
-  if (typeof memberPassword !== "string" || !memberPassword) {
-    return next(new AppError(400, "Member password is required"));
-  }
-
-  req.body.memberPhone = memberPhone.trim();
-
-  next();
 };
 
 export default validateLogin;
