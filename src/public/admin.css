@@ -163,6 +163,9 @@ button, select { cursor: pointer; }
 .message-card > p { margin: 22px 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
 .message-card > footer { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
 .message-card > footer form { margin: 0; }
+.message-action { width: 154px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; border: 1px solid var(--admin-black); color: var(--admin-white); background: var(--admin-black); font-size: 9px; font-weight: 800; line-height: 1; letter-spacing: .06em; text-align: center; }
+.message-action.read { border-color: var(--admin-orange); background: var(--admin-orange); }
+.message-action:hover { border-color: var(--admin-orange); background: var(--admin-orange); }
 
 .auth-body { min-height: 100vh; display: grid; place-items: center; padding: 40px 20px; color: var(--admin-white); background: var(--admin-black); }
 .auth-logo { position: fixed; top: 40px; left: 5%; font: 800 20px "Montserrat", sans-serif; }
@@ -219,5 +222,5 @@ button, select { cursor: pointer; }
   .auth-card { padding: 42px 25px; }
   .auth-card h1 { font-size: 39px; }
   .message-card > header, .message-card > footer { align-items: flex-start; flex-direction: column; }
-  .message-card > footer .admin-action, .message-card > footer form, .message-card > footer button { width: 100%; }
+  .message-card > footer .message-action, .message-card > footer form { width: 100%; }
 }

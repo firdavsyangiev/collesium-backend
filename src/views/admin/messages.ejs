@@ -6,7 +6,7 @@
 <% if (query.error) { %><p class="admin-error"><%= query.error %></p><% } %>
 
 <section class="admin-stats message-stats">
-  <article class="stat-card warning"><span>NEW MESSAGES</span><strong><%= newCount %></strong><small>WAITING FOR RESPONSE</small></article>
+  <a class="stat-card warning" href="/admin/messages?contactStatus=NEW"><span>NEW MESSAGES</span><strong><%= newCount %></strong><small>OPEN UNREAD MESSAGES</small></a>
   <a class="stat-card quick" href="/admin/messages"><span>VIEW</span><strong>ALL MESSAGES</strong><small>OPEN FULL INBOX <span class="material-symbols-outlined">mail</span></small></a>
   <a class="stat-card active" href="/admin/messages?contactStatus=READ"><span>ARCHIVE</span><strong>READ</strong><small>PREVIOUS MESSAGES</small></a>
 </section>
@@ -20,8 +20,8 @@
       </header>
       <p><%= message.message %></p>
       <footer>
-        <a class="admin-action" href="mailto:<%= message.email %>?subject=Re%3A%20Collesium%20support">REPLY BY EMAIL</a>
-        <% if(message.contactStatus === ContactStatus.NEW) { %><form method="post" action="/admin/messages/<%= message._id %>/read"><button class="admin-button primary" type="submit">MARK AS READ</button></form><% } %>
+        <a class="message-action reply" href="mailto:<%= message.email %>?subject=Re%3A%20Collesium%20support">REPLY BY EMAIL</a>
+        <% if(message.contactStatus === ContactStatus.NEW) { %><form method="post" action="/admin/messages/<%= message._id %>/read"><button class="message-action read" type="submit">MARK AS READ</button></form><% } %>
       </footer>
     </article>
   <% }) %>
