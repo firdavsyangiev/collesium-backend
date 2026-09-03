@@ -136,6 +136,44 @@ class OrderService {
     ]).exec()) as Order[];
   }
 
+  public async getOrderDetail(orderId: string): Promise<Order> {
+    if (!mongoose.Types.ObjectId.isValid(orderId))
+      throw new AppError(400, "Invalid order id");
+
+    const [order] = await OrderModel.aggregate([
+      { $match: { _id: new mongoose.Types.ObjectId(orderId) } },
+      {
+        $lookup: {
+          from: "orderItems",
+          localField: "_id",
+          foreignField: "orderId",
+          as: "orderItems",
+        },
+      },
+      {
+        $lookup: {
+          from: "products",
+          localField: "orderItems.productId",
+          foreignField: "_id",
+          as: "productData",
+        },
+      },
+      {
+        $lookup: {
+          from: "members",
+          localField: "memberId",
+          foreignField: "_id",
+          pipeline: [{ $project: { memberNick: 1, memberPhone: 1 } }],
+          as: "memberData",
+        },
+      },
+      { $set: { memberData: { $first: "$memberData" } } },
+    ]).exec();
+
+    if (!order) throw new AppError(404, "Order was not found");
+    return order as Order;
+  }
+
   public async cancelOrder(memberId: string, orderId: string): Promise<Order> {
     if (!mongoose.Types.ObjectId.isValid(orderId))
       throw new AppError(400, "Invalid order id");

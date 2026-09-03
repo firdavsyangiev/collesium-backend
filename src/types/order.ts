@@ -39,6 +39,10 @@ export interface Order {
   deliveryAddress: string;
   orderItems?: OrderItem[];
   productData?: Product[];
+  memberData?: {
+    memberNick: string;
+    memberPhone: string;
+  };
   createdAt: Date;
   updatedAt: Date;
 }

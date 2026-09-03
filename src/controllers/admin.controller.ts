@@ -171,6 +171,17 @@ const adminController = {
     }
   },
 
+  orderDetail: async (req: Request, res: Response) => {
+    try {
+      res.render("admin/order-detail", {
+        order: await orderService.getOrderDetail(String(req.params.id)),
+        OrderStatus,
+      });
+    } catch (error) {
+      redirectWithError(res, "/admin/orders", error);
+    }
+  },
+
   updateOrder: async (req: Request, res: Response) => {
     try {
       await orderService.updateOrderStatus(String(req.params.id), req.body.orderStatus);

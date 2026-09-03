@@ -23,7 +23,7 @@
         <% orders.forEach(function(order, index) { %>
           <tr class="order-row">
             <td class="admin-row-number"><%= String(index + 1).padStart(3, "0") %></td>
-            <td><strong>#<%= String(order._id).slice(-8).toUpperCase() %></strong></td>
+            <td><a class="admin-table-link" href="/admin/orders/<%= order._id %>"><strong>#<%= String(order._id).slice(-8).toUpperCase() %></strong></a></td>
             <td><%= String(order.memberId).slice(-8).toUpperCase() %></td>
             <td><%= order.orderItems.length %></td>
             <td>$<%= Number(order.orderDelivery).toFixed(2) %></td>

@@ -1,0 +1,52 @@
+<%- include("includes/header") %>
+<header class="admin-page-heading order-detail-heading">
+  <a class="admin-back-link" href="/admin/orders">← BACK TO ORDERS</a>
+  <span>ORDER MANAGEMENT / DETAIL</span>
+  <h1>ORDER #<%= String(order._id).slice(-8).toUpperCase() %></h1>
+</header>
+
+<section class="order-detail-grid">
+  <article class="admin-panel order-detail-card">
+    <div class="order-detail-title"><h2>DELIVERY DETAILS</h2><span class="material-symbols-outlined">local_shipping</span></div>
+    <dl class="detail-list">
+      <div><dt>RECIPIENT</dt><dd><%= order.recipientName || "Not recorded" %></dd></div>
+      <div><dt>PHONE</dt><dd><%= order.recipientPhone || "Not recorded" %></dd></div>
+      <div class="full"><dt>DELIVERY ADDRESS</dt><dd><%= order.deliveryAddress || "Not recorded for this legacy order" %></dd></div>
+    </dl>
+  </article>
+
+  <article class="admin-panel order-detail-card">
+    <div class="order-detail-title"><h2>ORDER SUMMARY</h2><span class="status-badge <%= order.orderStatus %>"><%= order.orderStatus %></span></div>
+    <dl class="detail-list">
+      <div><dt>MEMBER</dt><dd><%= order.memberData ? order.memberData.memberNick : String(order.memberId).slice(-8).toUpperCase() %></dd></div>
+      <div><dt>ACCOUNT PHONE</dt><dd><%= order.memberData ? order.memberData.memberPhone : "Unavailable" %></dd></div>
+      <div><dt>DELIVERY FEE</dt><dd>$<%= Number(order.orderDelivery).toFixed(2) %></dd></div>
+      <div><dt>ORDER TOTAL</dt><dd><strong>$<%= Number(order.orderTotal).toFixed(2) %></strong></dd></div>
+    </dl>
+  </article>
+</section>
+
+<section class="admin-panel order-detail-products">
+  <div class="order-detail-title"><h2>ORDER ITEMS</h2><span><%= order.orderItems.length %> ITEM TYPES</span></div>
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead><tr><th>PRODUCT</th><th>SIZE / VOLUME</th><th>QUANTITY</th><th>UNIT PRICE</th><th>LINE TOTAL</th></tr></thead>
+      <tbody>
+        <% order.orderItems.forEach(function(item) { const product = order.productData.find(function(candidate) { return String(candidate._id) === String(item.productId); }); %>
+          <tr>
+            <td><div class="admin-product"><% if(product && product.productImages[0]) { %><img src="<%= product.productImages[0] %>" alt=""><% } %><div><strong><%= product ? product.productName : "Product unavailable" %></strong><small><%= product ? product.productCollection : String(item.productId) %></small></div></div></td>
+            <td><%= product ? (product.productSize === "ONE_SIZE" ? "ONE SIZE" : product.productSize) : "—" %><% if(product && product.productVolume) { %> / <%= product.productVolume %> KG<% } %></td>
+            <td><%= item.itemQuantity %></td>
+            <td>$<%= Number(item.itemPrice).toFixed(2) %></td>
+            <td><strong>$<%= Number(item.itemPrice * item.itemQuantity).toFixed(2) %></strong></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <div class="order-detail-action">
+    <% if(order.orderStatus === OrderStatus.PAUSE) { %><form class="inline-form" method="post" action="/admin/orders/<%= order._id %>/status"><input type="hidden" name="orderStatus" value="PROCESS"><button>START PROCESSING</button></form>
+    <% } else if(order.orderStatus === OrderStatus.PROCESS) { %><form class="inline-form" method="post" action="/admin/orders/<%= order._id %>/status"><input type="hidden" name="orderStatus" value="FINISH"><button>FINISH ORDER</button></form><% } %>
+  </div>
+</section>
+<%- include("includes/footer") %>

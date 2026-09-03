@@ -23,6 +23,7 @@ routerAdmin.post(
 );
 routerAdmin.post("/products/:id", adminController.updateProduct);
 routerAdmin.get("/orders", adminController.orders);
+routerAdmin.get("/orders/:id", adminController.orderDetail);
 routerAdmin.post("/orders/:id/status", adminController.updateOrder);
 
 export default routerAdmin;

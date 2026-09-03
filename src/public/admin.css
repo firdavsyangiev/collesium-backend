@@ -97,6 +97,23 @@ button, select { cursor: pointer; }
 .inline-form select { min-width: 108px; height: 38px; padding: 0 9px; border: 1px solid var(--admin-border); background: var(--admin-white); }
 .inline-form button, .admin-action { min-height: 38px; padding: 0 14px; border: 0; color: var(--admin-white); background: var(--admin-black); font-size: 9px; font-weight: 800; letter-spacing: .06em; }
 .inline-form button:hover, .admin-action:hover { background: var(--admin-orange); }
+.admin-table-link { text-decoration: underline; text-decoration-color: var(--admin-orange); text-underline-offset: 4px; }
+.admin-table-link:hover { color: var(--admin-orange); }
+
+.order-detail-heading { display: grid; }
+.admin-back-link { width: max-content; margin-bottom: 28px; color: var(--admin-orange); font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+.order-detail-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 24px; margin-bottom: 24px; }
+.order-detail-card { padding: 28px; }
+.order-detail-title { min-height: 42px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--admin-border); }
+.order-detail-title h2 { margin: 0; font: 800 17px "Montserrat", sans-serif; }
+.order-detail-title > span:not(.status-badge) { color: var(--admin-muted); font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+.detail-list { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 25px 0 0; }
+.detail-list > div { min-width: 0; }
+.detail-list > div.full { grid-column: 1 / -1; }
+.detail-list dt { margin-bottom: 7px; color: var(--admin-muted); font-size: 9px; font-weight: 800; letter-spacing: .09em; }
+.detail-list dd { margin: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55; }
+.order-detail-products > .order-detail-title { padding: 24px 28px 18px; }
+.order-detail-action { display: flex; justify-content: flex-end; padding: 22px 28px; }
 
 .admin-form-panel { padding: 34px; }
 .admin-form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 25px 30px; }
@@ -173,6 +190,7 @@ button, select { cursor: pointer; }
   .admin-form-panel { padding: 22px; }
   .admin-form-actions { flex-direction: column-reverse; }
   .admin-button { width: 100%; }
+  .order-detail-grid { grid-template-columns: 1fr; }
   .auth-card { padding: 42px 25px; }
   .auth-card h1 { font-size: 39px; }
 }
