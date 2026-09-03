@@ -15,6 +15,7 @@ routerAdmin.get("/", adminController.home);
 routerAdmin.get("/users", adminController.users);
 routerAdmin.post("/users/:id/status", adminController.updateUser);
 routerAdmin.get("/products", adminController.products);
+routerAdmin.get("/products/new", adminController.newProduct);
 routerAdmin.post(
   "/products",
   makeUploader("products").array("productImages", 5),

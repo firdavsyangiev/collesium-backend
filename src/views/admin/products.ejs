@@ -1,109 +1,39 @@
 <%- include("includes/header") %>
-<h1>Products</h1>
-<% if (query.error) { %><p class="error"><%= query.error %></p><% } %>
+<header class="admin-page-heading">
+  <span>INVENTORY MANAGEMENT / V1.2</span>
+  <h1>PRODUCT INVENTORY</h1>
+</header>
+<% if (query.error) { %><p class="admin-error"><%= query.error %></p><% } %>
 
-<section class="panel">
-  <h2>Create product</h2>
-  <form method="post" action="/admin/products" enctype="multipart/form-data" id="product-form">
-    <input name="productName" placeholder="Product name" required>
-
-    <label for="product-collection">Collection</label>
-    <select name="productCollection" id="product-collection" required>
-      <option value="APPAREL">APPAREL</option>
-      <option value="FOOTWEAR">FOOTWEAR</option>
-      <option value="NUTRITION">NUTRITION</option>
-      <option value="EQUIPMENT">EQUIPMENT</option>
-      <option value="ACCESSORIES">ACCESSORIES</option>
-      <option value="OTHER">OTHER</option>
-    </select>
-
-    <input type="number" step="0.01" min="0" name="productPrice" placeholder="Price" required>
-    <input type="number" min="0" name="productLeftCount" placeholder="Stock" required>
-
-    <label for="product-size">Size</label>
-    <select name="productSize" id="product-size" required></select>
-
-    <div id="product-volume-field" hidden>
-      <label for="product-volume">Nutrition volume</label>
-      <select name="productVolume" id="product-volume" disabled>
-        <option value="0.5">0.5 KG</option>
-        <option value="1">1 KG</option>
-        <option value="1.2">1.2 KG</option>
-        <option value="1.5">1.5 KG</option>
-        <option value="2">2 KG</option>
-      </select>
-    </div>
-
-    <textarea name="productDesc" placeholder="Description" required></textarea>
-    <input type="file" name="productImages" accept="image/*" multiple>
-    <button>Create</button>
-  </form>
+<section class="admin-stats">
+  <article class="stat-card"><span>TOTAL PRODUCTS</span><strong><%= productStats.total %></strong><small>ALL CATEGORIES</small></article>
+  <article class="stat-card active"><span>ACTIVE PRODUCTS</span><strong><%= productStats.active %></strong><small>CURRENTLY SELLING</small></article>
+  <a class="stat-card quick" href="/admin/products/new"><span>QUICK ACTION</span><strong>ADD NEW ITEM</strong><small>CREATE PRODUCT <span class="material-symbols-outlined">add</span></small></a>
 </section>
 
-<table>
-  <thead>
-    <tr><th>Image</th><th>Name</th><th>Category</th><th>Size / Volume</th><th>Price</th><th>Stock</th><th>Status</th><th>Action</th></tr>
-  </thead>
-  <tbody>
-    <% products.forEach(function(product) { %>
-      <tr>
-        <td><% if(product.productImages[0]) { %><img src="<%= product.productImages[0] %>"><% } %></td>
-        <td><%= product.productName %></td>
-        <td><%= product.productCollection %></td>
-        <td>
-          <%= product.productSize === "ONE_SIZE" ? "ONE SIZE" : product.productSize %>
-          <% if(product.productCollection === "NUTRITION" && product.productVolume) { %>
-            / <%= product.productVolume %> KG
-          <% } %>
-        </td>
-        <td>$<%= product.productPrice %></td>
-        <td><%= product.productLeftCount %></td>
-        <td><%= product.productStatus %></td>
-        <td>
-          <form method="post" action="/admin/products/<%= product._id %>">
-            <select name="productStatus">
-              <% Object.values(ProductStatus).forEach(function(status) { %>
-                <option value="<%= status %>" <%= status === product.productStatus ? "selected" : "" %>><%= status %></option>
-              <% }) %>
-            </select>
-            <button>Save</button>
-          </form>
-        </td>
-      </tr>
-    <% }) %>
-  </tbody>
-</table>
-
-<script>
-  const collectionSelect = document.getElementById("product-collection");
-  const sizeSelect = document.getElementById("product-size");
-  const volumeField = document.getElementById("product-volume-field");
-  const volumeSelect = document.getElementById("product-volume");
-  const apparelSizes = ["XS", "SMALL", "MEDIUM", "LARGE", "XL", "XXL"];
-  const footwearSizes = ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46"];
-
-  function replaceSizeOptions(values) {
-    sizeSelect.replaceChildren(...values.map(function(value) {
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = value.replace("ONE_SIZE", "ONE SIZE");
-      return option;
-    }));
-  }
-
-  function updateProductFields() {
-    const collection = collectionSelect.value;
-    if (collection === "FOOTWEAR") replaceSizeOptions(footwearSizes);
-    else if (collection === "APPAREL") replaceSizeOptions(apparelSizes);
-    else replaceSizeOptions(["ONE_SIZE"]);
-
-    const isNutrition = collection === "NUTRITION";
-    volumeField.hidden = !isNutrition;
-    volumeSelect.disabled = !isNutrition;
-    volumeSelect.required = isNutrition;
-  }
-
-  collectionSelect.addEventListener("change", updateProductFields);
-  updateProductFields();
-</script>
+<section class="admin-panel">
+  <div class="admin-toolbar">
+    <label class="admin-search"><span class="material-symbols-outlined">search</span><input data-search=".product-row" placeholder="SEARCH INVENTORY..."></label>
+    <span>SHOWING <%= products.length %> PRODUCTS</span>
+  </div>
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead><tr><th>T/R</th><th>PRODUCT NAME</th><th>CATEGORY</th><th>SIZE / VOLUME</th><th>UNIT PRICE</th><th>STOCK LEFT</th><th>STATUS / ACTION</th></tr></thead>
+      <tbody>
+        <% products.forEach(function(product, index) { %>
+          <tr class="product-row">
+            <td class="admin-row-number"><%= String(index + 1).padStart(3, "0") %></td>
+            <td><div class="admin-product"><% if(product.productImages[0]) { %><img src="<%= product.productImages[0] %>" alt=""><% } %><div><strong><%= product.productName %></strong><small><%= product.productView %> views</small></div></div></td>
+            <td><span class="category-badge"><%= product.productCollection %></span></td>
+            <td><%= product.productSize === "ONE_SIZE" ? "ONE SIZE" : product.productSize %><% if(product.productCollection === "NUTRITION" && product.productVolume) { %> / <%= product.productVolume %> KG<% } %></td>
+            <td><strong>$<%= Number(product.productPrice).toFixed(2) %></strong></td>
+            <td><div class="stock-meter"><i style="--stock:<%= Math.min(product.productLeftCount, 100) %>%"></i><span><%= product.productLeftCount %></span></div></td>
+            <td><form class="inline-form" method="post" action="/admin/products/<%= product._id %>"><select name="productStatus"><% Object.values(ProductStatus).forEach(function(status) { %><option value="<%= status %>" <%= status === product.productStatus ? "selected" : "" %>><%= status %></option><% }) %></select><button>SAVE</button></form></td>
+          </tr>
+        <% }) %>
+        <% if (!products.length) { %><tr><td class="admin-empty" colspan="7">No products found.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
 <%- include("includes/footer") %>

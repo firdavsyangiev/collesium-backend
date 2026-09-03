@@ -1,0 +1,62 @@
+<%- include("includes/header") %>
+<header class="admin-page-heading">
+  <span>INVENTORY MANAGEMENT / CREATE</span>
+  <h1>CREATE NEW PRODUCT</h1>
+</header>
+<% if (query.error) { %><p class="admin-error"><%= query.error %></p><% } %>
+
+<form class="admin-panel admin-form-panel admin-form-grid" method="post" action="/admin/products" enctype="multipart/form-data" id="product-form">
+  <div class="admin-field"><label for="product-name">PRODUCT NAME</label><input id="product-name" name="productName" placeholder="e.g. Titan Performance Shoes" required></div>
+  <div class="admin-field"><label for="product-collection">CATEGORY</label><select name="productCollection" id="product-collection" required><option value="APPAREL">APPAREL</option><option value="FOOTWEAR">FOOTWEAR</option><option value="NUTRITION">NUTRITION</option><option value="EQUIPMENT">EQUIPMENT</option><option value="ACCESSORIES">ACCESSORIES</option><option value="OTHER">OTHER</option></select></div>
+  <div class="admin-field"><label for="product-price">UNIT PRICE ($)</label><input id="product-price" type="number" step="0.01" min="0" name="productPrice" placeholder="99.00" required></div>
+  <div class="admin-field"><label for="product-stock">STOCK LEFT</label><input id="product-stock" type="number" min="0" name="productLeftCount" placeholder="100" required></div>
+  <div class="admin-field"><label for="product-size">SIZE</label><select name="productSize" id="product-size" required></select></div>
+  <div class="admin-field" id="product-volume-field" hidden><label for="product-volume">NUTRITION VOLUME</label><select name="productVolume" id="product-volume" disabled><option value="0.5">0.5 KG</option><option value="1">1 KG</option><option value="1.2">1.2 KG</option><option value="1.5">1.5 KG</option><option value="2">2 KG</option></select></div>
+  <div class="admin-field full"><label for="product-description">PRODUCT DESCRIPTION</label><textarea id="product-description" name="productDesc" placeholder="Provide a detailed description of the product..." required></textarea></div>
+  <div class="admin-field full"><label>PRODUCT IMAGES (UP TO 5)</label><label class="image-upload"><input id="product-images" type="file" name="productImages" accept="image/*" multiple><div><span class="material-symbols-outlined">add_a_photo</span><span>SELECT PRODUCT IMAGES</span></div></label><p class="selected-files" id="selected-files">No images selected</p></div>
+  <div class="admin-form-actions"><a class="admin-button" href="/admin/products">CANCEL</a><button class="admin-button primary" type="submit">CREATE PRODUCT</button></div>
+</form>
+
+<script>
+  const collectionSelect = document.getElementById("product-collection");
+  const sizeSelect = document.getElementById("product-size");
+  const volumeField = document.getElementById("product-volume-field");
+  const volumeSelect = document.getElementById("product-volume");
+  const imageInput = document.getElementById("product-images");
+  const apparelSizes = ["XS", "SMALL", "MEDIUM", "LARGE", "XL", "XXL"];
+  const footwearSizes = ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46"];
+
+  function replaceSizeOptions(values) {
+    sizeSelect.replaceChildren(...values.map(function(value) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value.replace("ONE_SIZE", "ONE SIZE");
+      return option;
+    }));
+  }
+
+  function updateProductFields() {
+    const collection = collectionSelect.value;
+    if (collection === "FOOTWEAR") replaceSizeOptions(footwearSizes);
+    else if (collection === "APPAREL") replaceSizeOptions(apparelSizes);
+    else replaceSizeOptions(["ONE_SIZE"]);
+    const isNutrition = collection === "NUTRITION";
+    volumeField.hidden = !isNutrition;
+    volumeSelect.disabled = !isNutrition;
+    volumeSelect.required = isNutrition;
+  }
+
+  collectionSelect.addEventListener("change", updateProductFields);
+  imageInput.addEventListener("change", function() {
+    const files = Array.from(imageInput.files || []);
+    const tooManyFiles = files.length > 5;
+    imageInput.setCustomValidity(tooManyFiles ? "Select up to 5 product images" : "");
+    document.getElementById("selected-files").textContent = tooManyFiles
+      ? "Select up to 5 product images"
+      : files.length
+        ? files.map(function(file) { return file.name; }).join(", ")
+        : "No images selected";
+  });
+  updateProductFields();
+</script>
+<%- include("includes/footer") %>

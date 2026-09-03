@@ -1,4 +1,44 @@
-<%- include("includes/header") %><h1>Orders</h1>
-<% if (query.error) { %><p class="error"><%= query.error %></p><% } %>
-<table><thead><tr><th>Order</th><th>Member</th><th>Items</th><th>Total</th><th>Status</th><th>Next status</th></tr></thead><tbody><% orders.forEach(function(order) { %><tr><td><%= order._id %></td><td><%= order.memberId %></td><td><%= order.orderItems.length %></td><td>$<%= order.orderTotal %></td><td><%= order.orderStatus %></td><td><% if(order.orderStatus === OrderStatus.PAUSE) { %><form method="post" action="/admin/orders/<%= order._id %>/status"><input type="hidden" name="orderStatus" value="PROCESS"><button>Start processing</button></form><% } else if(order.orderStatus === OrderStatus.PROCESS) { %><form method="post" action="/admin/orders/<%= order._id %>/status"><input type="hidden" name="orderStatus" value="FINISH"><button>Finish order</button></form><% } %></td></tr><% }) %></tbody></table>
+<%- include("includes/header") %>
+<header class="admin-page-heading">
+  <span>ORDER MANAGEMENT / V1.2</span>
+  <h1>ORDERS</h1>
+</header>
+<% if (query.error) { %><p class="admin-error"><%= query.error %></p><% } %>
+
+<section class="admin-stats">
+  <article class="stat-card"><span>VISIBLE ORDERS</span><strong><%= orderStats.total %></strong><small>CURRENT FILTER RESULT</small></article>
+  <article class="stat-card warning"><span>WAITING</span><strong><%= orderStats.pending %></strong><small>READY TO PROCESS</small></article>
+  <article class="stat-card active"><span>PROCESSING / FINISHED</span><strong><%= orderStats.processing %> / <%= orderStats.finished %></strong><small>FULFILMENT STATUS</small></article>
+</section>
+
+<section class="admin-panel">
+  <div class="admin-toolbar">
+    <label class="admin-search"><span class="material-symbols-outlined">search</span><input data-search=".order-row" placeholder="SEARCH ORDERS..."></label>
+    <form method="get" action="/admin/orders" class="inline-form"><select name="orderStatus" onchange="this.form.submit()"><option value="">ALL STATUSES</option><% Object.values(OrderStatus).forEach(function(status) { %><option value="<%= status %>" <%= query.orderStatus === status ? "selected" : "" %>><%= status %></option><% }) %></select></form>
+  </div>
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead><tr><th>NO</th><th>ORDER ID</th><th>MEMBER</th><th>ITEMS</th><th>DELIVERY</th><th>TOTAL</th><th>STATUS</th><th>NEXT ACTION</th></tr></thead>
+      <tbody>
+        <% orders.forEach(function(order, index) { %>
+          <tr class="order-row">
+            <td class="admin-row-number"><%= String(index + 1).padStart(3, "0") %></td>
+            <td><strong>#<%= String(order._id).slice(-8).toUpperCase() %></strong></td>
+            <td><%= String(order.memberId).slice(-8).toUpperCase() %></td>
+            <td><%= order.orderItems.length %></td>
+            <td>$<%= Number(order.orderDelivery).toFixed(2) %></td>
+            <td><strong>$<%= Number(order.orderTotal).toFixed(2) %></strong></td>
+            <td><span class="status-badge <%= order.orderStatus %>"><%= order.orderStatus %></span></td>
+            <td>
+              <% if(order.orderStatus === OrderStatus.PAUSE) { %><form class="inline-form" method="post" action="/admin/orders/<%= order._id %>/status"><input type="hidden" name="orderStatus" value="PROCESS"><button>START PROCESSING</button></form>
+              <% } else if(order.orderStatus === OrderStatus.PROCESS) { %><form class="inline-form" method="post" action="/admin/orders/<%= order._id %>/status"><input type="hidden" name="orderStatus" value="FINISH"><button>FINISH ORDER</button></form>
+              <% } else { %><span class="status-badge <%= order.orderStatus %>">NO ACTION</span><% } %>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (!orders.length) { %><tr><td class="admin-empty" colspan="8">No orders found for this status.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
 <%- include("includes/footer") %>

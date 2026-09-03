@@ -1,3 +1,18 @@
 <%- include("includes/header") %>
-<h1>Dashboard</h1><div class="cards"><a class="card" href="/admin/users">Manage users</a><a class="card" href="/admin/products">Manage products</a><a class="card" href="/admin/orders">Manage orders</a></div>
+<header class="admin-page-heading">
+  <span>COMMAND CENTER / OVERVIEW</span>
+  <h1>DASHBOARD</h1>
+</header>
+
+<section class="admin-stats">
+  <article class="stat-card"><span>TOTAL USERS</span><strong><%= dashboard.totalUsers %></strong><small><%= dashboard.activeUsers %> ACTIVE MEMBERS</small></article>
+  <article class="stat-card"><span>TOTAL PRODUCTS</span><strong><%= dashboard.totalProducts %></strong><small><%= dashboard.activeProducts %> CURRENTLY SELLING</small></article>
+  <article class="stat-card warning"><span>TOTAL ORDERS</span><strong><%= dashboard.totalOrders %></strong><small><%= dashboard.pendingOrders %> WAITING TO PROCESS</small></article>
+</section>
+
+<section class="dashboard-links">
+  <a class="dashboard-link" href="/admin/users"><span class="material-symbols-outlined">group</span><strong>MANAGE USERS</strong><span>VIEW MEMBERS AND ACCESS STATUS →</span></a>
+  <a class="dashboard-link" href="/admin/products"><span class="material-symbols-outlined">inventory_2</span><strong>PRODUCT INVENTORY</strong><span>CONTROL PRODUCTS AND STOCK →</span></a>
+  <a class="dashboard-link" href="/admin/orders"><span class="material-symbols-outlined">shopping_cart</span><strong>MANAGE ORDERS</strong><span>PROCESS CUSTOMER ORDERS →</span></a>
+</section>
 <%- include("includes/footer") %>

@@ -1,3 +1,15 @@
-  </main>
+    </main>
+  </div>
+
+  <script>
+    document.querySelectorAll("[data-search]").forEach(function(input) {
+      input.addEventListener("input", function() {
+        const query = input.value.trim().toLowerCase();
+        document.querySelectorAll(input.dataset.search).forEach(function(row) {
+          row.hidden = !row.textContent.toLowerCase().includes(query);
+        });
+      });
+    });
+  </script>
 </body>
 </html>

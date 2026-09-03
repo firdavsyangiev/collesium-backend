@@ -1,5 +1,37 @@
-<%- include("includes/header") %><h1>Users</h1>
-<% if (query.error) { %><p class="error"><%= query.error %></p><% } %>
-<table><thead><tr><th>Name</th><th>Phone</th><th>Status</th><th>Points</th><th>Action</th></tr></thead><tbody>
-<% users.forEach(function(user) { %><tr><td><%= user.memberNick %></td><td><%= user.memberPhone %></td><td><%= user.memberStatus %></td><td><%= user.memberPoints %></td><td><form method="post" action="/admin/users/<%= user._id %>/status"><select name="memberStatus"><% Object.values(MemberStatus).forEach(function(status) { %><option value="<%= status %>" <%= status === user.memberStatus ? "selected" : "" %>><%= status %></option><% }) %></select><button>Save</button></form></td></tr><% }) %>
-</tbody></table><%- include("includes/footer") %>
+<%- include("includes/header") %>
+<header class="admin-page-heading">
+  <span>MEMBER MANAGEMENT / V1.2</span>
+  <h1>USERS</h1>
+</header>
+<% if (query.error) { %><p class="admin-error"><%= query.error %></p><% } %>
+
+<section class="admin-stats">
+  <article class="stat-card active"><span>TOTAL USERS</span><strong><%= userStats.total %></strong><small>ALL REGISTERED MEMBERS</small></article>
+  <article class="stat-card active"><span>ACTIVE USERS</span><strong><%= userStats.active %></strong><small>CURRENTLY ACTIVE</small></article>
+  <article class="stat-card warning"><span>BLOCKED USERS</span><strong><%= userStats.blocked %></strong><small>ACCESS RESTRICTED</small></article>
+</section>
+
+<section class="admin-panel">
+  <div class="admin-toolbar">
+    <label class="admin-search"><span class="material-symbols-outlined">search</span><input data-search=".user-row" placeholder="Search users by name or phone..."></label>
+    <span>SHOWING <%= users.length %> USERS</span>
+  </div>
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead><tr><th>NO</th><th>MEMBER</th><th>PHONE</th><th>POINTS</th><th>STATUS / ACTION</th></tr></thead>
+      <tbody>
+        <% users.forEach(function(user, index) { %>
+          <tr class="user-row">
+            <td class="admin-row-number"><%= String(index + 1).padStart(2, "0") %></td>
+            <td><div class="admin-product"><div class="admin-avatar"><% if(user.memberImage) { %><img src="<%= user.memberImage %>" alt=""><% } else { %><%= user.memberNick.slice(0, 1).toUpperCase() %><% } %></div><div class="admin-user-name"><strong><%= user.memberNick %></strong><small><%= user.memberAddress || "Collesium Member" %></small></div></div></td>
+            <td><%= user.memberPhone %></td>
+            <td><strong><%= user.memberPoints %></strong></td>
+            <td><form class="inline-form" method="post" action="/admin/users/<%= user._id %>/status"><select name="memberStatus" class="status-select <%= user.memberStatus %>"><% Object.values(MemberStatus).forEach(function(status) { %><option value="<%= status %>" <%= status === user.memberStatus ? "selected" : "" %>><%= status %></option><% }) %></select><button>SAVE</button></form></td>
+          </tr>
+        <% }) %>
+        <% if (!users.length) { %><tr><td class="admin-empty" colspan="5">No users found.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<%- include("includes/footer") %>

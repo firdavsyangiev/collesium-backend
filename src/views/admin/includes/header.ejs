@@ -4,15 +4,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Collesium Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800;900&family=Material+Symbols+Outlined" rel="stylesheet">
   <link rel="stylesheet" href="/admin.css">
 </head>
-<body>
-  <nav>
-    <strong>COLLESIUM ADMIN</strong>
-    <a href="/admin">Dashboard</a>
-    <a href="/admin/users">Users</a>
-    <a href="/admin/products">Products</a>
-    <a href="/admin/orders">Orders</a>
-    <a href="/admin/logout">Logout</a>
-  </nav>
-  <main>
+<body class="admin-body">
+  <aside class="admin-sidebar">
+    <a class="admin-brand" href="/admin"><strong>COLLESIUM</strong><span>ATHLETICS</span></a>
+    <nav class="admin-nav">
+      <a class="<%= currentPath === '/' ? 'active' : '' %>" href="/admin"><span class="material-symbols-outlined">dashboard</span>DASHBOARD</a>
+      <a class="<%= currentPath.startsWith('/users') ? 'active' : '' %>" href="/admin/users"><span class="material-symbols-outlined">group</span>USERS</a>
+      <a class="<%= currentPath.startsWith('/products') ? 'active' : '' %>" href="/admin/products"><span class="material-symbols-outlined">inventory_2</span>PRODUCTS</a>
+      <a class="<%= currentPath.startsWith('/orders') ? 'active' : '' %>" href="/admin/orders"><span class="material-symbols-outlined">shopping_cart</span>ORDERS</a>
+    </nav>
+    <span class="admin-version">ADMIN CONSOLE V1.2</span>
+  </aside>
+
+  <div class="admin-shell">
+    <header class="admin-topbar">
+      <div class="system-status"><span class="material-symbols-outlined">admin_panel_settings</span>SYSTEM STATUS: ACTIVE</div>
+      <div class="admin-identity">
+        <div><strong><%= admin.memberNick %></strong><span><%= admin.memberPhone %></span></div>
+        <a href="/admin/logout" title="Log out"><span class="material-symbols-outlined">logout</span></a>
+      </div>
+    </header>
+    <main class="admin-main">

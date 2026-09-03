@@ -28,6 +28,8 @@ const adminController = {
   verifySession: (req: Request, res: Response, next: NextFunction) => {
     if (getSession(req).member?.memberType !== MemberType.ADMIN)
       return res.redirect("/admin/login");
+    res.locals.admin = getSession(req).member;
+    res.locals.currentPath = req.path;
     next();
   },
 
@@ -59,11 +61,40 @@ const adminController = {
     });
   },
 
-  home: (_req: Request, res: Response) => res.render("admin/home"),
+  home: async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const [users, products, orders] = await Promise.all([
+        memberService.getUsers(),
+        productService.getAllProducts(),
+        orderService.getOrders(null, { page: 1, limit: 100 }),
+      ]);
+      res.render("admin/home", {
+        dashboard: {
+          totalUsers: users.length,
+          activeUsers: users.filter((user) => user.memberStatus === MemberStatus.ACTIVE).length,
+          totalProducts: products.length,
+          activeProducts: products.filter((product) => product.productStatus === ProductStatus.PROCESS).length,
+          totalOrders: orders.length,
+          pendingOrders: orders.filter((order) => order.orderStatus === OrderStatus.PAUSE).length,
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
 
   users: async (_req: Request, res: Response, next: NextFunction) => {
     try {
-      res.render("admin/users", { users: await memberService.getUsers(), MemberStatus });
+      const users = await memberService.getUsers();
+      res.render("admin/users", {
+        users,
+        MemberStatus,
+        userStats: {
+          total: users.length,
+          active: users.filter((user) => user.memberStatus === MemberStatus.ACTIVE).length,
+          blocked: users.filter((user) => user.memberStatus === MemberStatus.BLOCK).length,
+        },
+      });
     } catch (error) {
       next(error);
     }
@@ -80,14 +111,21 @@ const adminController = {
 
   products: async (_req: Request, res: Response, next: NextFunction) => {
     try {
+      const products = await productService.getAllProducts();
       res.render("admin/products", {
-        products: await productService.getAllProducts(),
+        products,
         ProductStatus,
+        productStats: {
+          total: products.length,
+          active: products.filter((product) => product.productStatus === ProductStatus.PROCESS).length,
+        },
       });
     } catch (error) {
       next(error);
     }
   },
+
+  newProduct: (_req: Request, res: Response) => res.render("admin/create-product"),
 
   createProduct: async (req: Request, res: Response) => {
     try {
@@ -113,13 +151,20 @@ const adminController = {
 
   orders: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      res.render("admin/orders", {
-        orders: await orderService.getOrders(null, {
+      const orders = await orderService.getOrders(null, {
           page: Math.max(Number(req.query.page) || 1, 1),
           limit: 100,
           orderStatus: req.query.orderStatus as OrderStatus | undefined,
-        }),
+        });
+      res.render("admin/orders", {
+        orders,
         OrderStatus,
+        orderStats: {
+          total: orders.length,
+          pending: orders.filter((order) => order.orderStatus === OrderStatus.PAUSE).length,
+          processing: orders.filter((order) => order.orderStatus === OrderStatus.PROCESS).length,
+          finished: orders.filter((order) => order.orderStatus === OrderStatus.FINISH).length,
+        },
       });
     } catch (error) {
       next(error);

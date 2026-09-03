@@ -1,5 +1,22 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Login</title><link rel="stylesheet" href="/admin.css"></head>
-<body><main class="auth panel"><h1>Admin Login</h1>
-<% if (query.error) { %><p class="error"><%= query.error %></p><% } %>
-<form method="post" action="/admin/login"><label>Phone number</label><input name="memberPhone" required><label>Password</label><input type="password" name="memberPassword" required><button type="submit">Login</button></form>
-<a href="/admin/signup">Create the first admin</a></main></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collesium Admin Login</title>
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body class="auth-body">
+  <a class="auth-logo" href="/"><span>C</span>A</a>
+  <main class="auth-card">
+    <h1>ACCESS</h1>
+    <p>COLLESIUM COMMAND CENTER</p>
+    <% if (query.error) { %><p class="auth-error"><%= query.error %></p><% } %>
+    <form class="auth-form" method="post" action="/admin/login">
+      <label class="auth-field"><span>IDENTIFICATION / PHONE NUMBER</span><input name="memberPhone" autocomplete="tel" placeholder="Enter admin phone number" required></label>
+      <label class="auth-field"><span>SECURITY KEY</span><input type="password" name="memberPassword" autocomplete="current-password" placeholder="Enter your password" required></label>
+      <button class="auth-submit" type="submit">LOGIN →</button>
+    </form>
+    <a class="auth-switch" href="/admin/signup">No administrator yet? <strong>SIGN UP</strong></a>
+  </main>
+</body>
+</html>
