@@ -2,8 +2,10 @@ import { Types } from "mongoose";
 import ProductModel from "../models/product.model";
 import {
   Product,
+  ProductCollection,
   ProductInput,
   ProductInquiry,
+  ProductSize,
   ProductStatus,
   ProductUpdateInput,
 } from "../types/product";
@@ -13,6 +15,19 @@ import { InteractionGroup } from "../types/community";
 
 class ProductService {
   private readonly productModel = ProductModel;
+  private readonly footwearSizes = [
+    ProductSize.SHOE_36,
+    ProductSize.SHOE_37,
+    ProductSize.SHOE_38,
+    ProductSize.SHOE_39,
+    ProductSize.SHOE_40,
+    ProductSize.SHOE_41,
+    ProductSize.SHOE_42,
+    ProductSize.SHOE_43,
+    ProductSize.SHOE_44,
+    ProductSize.SHOE_45,
+    ProductSize.SHOE_46,
+  ];
 
   public async getProducts(inquiry: ProductInquiry): Promise<Product[]> {
     const match: Record<string, unknown> = {
@@ -65,8 +80,17 @@ class ProductService {
 
   public async createProduct(input: ProductInput): Promise<Product> {
     try {
+      if (input.productCollection === ProductCollection.FOOTWEAR) {
+        if (!input.productSize || !this.footwearSizes.includes(input.productSize))
+          throw new AppError(400, "Select a footwear size between 36 and 46");
+      }
+
+      if (input.productCollection !== ProductCollection.NUTRITION)
+        delete input.productVolume;
+
       return (await this.productModel.create(input)).toObject() as Product;
-    } catch (_error) {
+    } catch (error) {
+      if (error instanceof AppError) throw error;
       throw new AppError(400, "Product could not be created");
     }
   }
