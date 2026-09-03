@@ -151,6 +151,19 @@ button, select { cursor: pointer; }
 .dashboard-link strong { font: 700 23px "Montserrat", sans-serif; }
 .dashboard-link span:last-child { color: #aaa; font-size: 11px; letter-spacing: .08em; }
 
+.message-list { display: grid; gap: 18px; }
+.message-card { padding: 27px 30px; border-left: 4px solid #aab2bd; background: var(--admin-white); box-shadow: 0 4px 12px rgba(0,0,0,.06); }
+.message-card.new { border-left-color: var(--admin-orange); }
+.message-card > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 25px; padding-bottom: 18px; border-bottom: 1px solid var(--admin-border); }
+.message-card header span { color: var(--admin-orange); font-size: 9px; font-weight: 800; letter-spacing: .1em; }
+.message-card h2 { margin: 5px 0 3px; font: 800 20px "Montserrat", sans-serif; }
+.message-card header a { color: var(--admin-muted); font-size: 12px; }
+.message-card header a:hover { color: var(--admin-orange); }
+.message-card time { color: var(--admin-muted); font-size: 10px; white-space: nowrap; }
+.message-card > p { margin: 22px 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
+.message-card > footer { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.message-card > footer form { margin: 0; }
+
 .auth-body { min-height: 100vh; display: grid; place-items: center; padding: 40px 20px; color: var(--admin-white); background: var(--admin-black); }
 .auth-logo { position: fixed; top: 40px; left: 5%; font: 800 20px "Montserrat", sans-serif; }
 .auth-logo span { color: var(--admin-orange); }
@@ -185,7 +198,7 @@ button, select { cursor: pointer; }
   :root { --sidebar-width: 0px; }
   .admin-sidebar { position: static; width: 100%; height: auto; }
   .admin-brand { padding: 18px 20px; align-items: flex-start; }
-  .admin-nav { grid-template-columns: repeat(4, 1fr); padding: 0 10px 12px; }
+  .admin-nav { grid-template-columns: repeat(5, 1fr); padding: 0 10px 12px; }
   .admin-nav a { min-height: 45px; }
   .admin-sidebar .admin-version { display: none; }
   .admin-shell { margin-left: 0; }
@@ -205,4 +218,6 @@ button, select { cursor: pointer; }
   .order-detail-grid { grid-template-columns: 1fr; }
   .auth-card { padding: 42px 25px; }
   .auth-card h1 { font-size: 39px; }
+  .message-card > header, .message-card > footer { align-items: flex-start; flex-direction: column; }
+  .message-card > footer .admin-action, .message-card > footer form, .message-card > footer button { width: 100%; }
 }

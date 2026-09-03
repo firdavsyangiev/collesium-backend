@@ -12,10 +12,13 @@ import {
 import { OrderStatus } from "../types/order";
 import { ProductCollection, ProductInput, ProductSize, ProductStatus } from "../types/product";
 import AppError from "../utils/app-error";
+import ContactService from "../services/contact.service";
+import { ContactStatus } from "../types/contact";
 
 const memberService = new MemberService();
 const productService = new ProductService();
 const orderService = new OrderService();
+const contactService = new ContactService();
 const getSession = (req: Request) =>
   req.session as typeof req.session & { member?: Member };
 
@@ -63,10 +66,11 @@ const adminController = {
 
   home: async (_req: Request, res: Response, next: NextFunction) => {
     try {
-      const [users, products, orders] = await Promise.all([
+      const [users, products, orders, newMessages] = await Promise.all([
         memberService.getUsers(),
         productService.getAllProducts(),
         orderService.getOrders(null, { page: 1, limit: 100 }),
+        contactService.countNewMessages(),
       ]);
       res.render("admin/home", {
         dashboard: {
@@ -76,6 +80,7 @@ const adminController = {
           activeProducts: products.filter((product) => product.productStatus === ProductStatus.PROCESS).length,
           totalOrders: orders.length,
           pendingOrders: orders.filter((order) => order.orderStatus === OrderStatus.PAUSE).length,
+          newMessages,
         },
       });
     } catch (error) {
@@ -206,6 +211,31 @@ const adminController = {
       res.redirect("/admin/orders");
     } catch (error) {
       redirectWithError(res, "/admin/orders", error);
+    }
+  },
+
+  messages: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const requestedStatus = req.query.contactStatus as ContactStatus | undefined;
+      const status = requestedStatus && Object.values(ContactStatus).includes(requestedStatus)
+        ? requestedStatus
+        : undefined;
+      const [messages, newCount] = await Promise.all([
+        contactService.getMessages(status),
+        contactService.countNewMessages(),
+      ]);
+      res.render("admin/messages", { messages, newCount, ContactStatus });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  markMessageRead: async (req: Request, res: Response) => {
+    try {
+      await contactService.markAsRead(String(req.params.id));
+      res.redirect("/admin/messages");
+    } catch (error) {
+      redirectWithError(res, "/admin/messages", error);
     }
   },
 };

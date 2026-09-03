@@ -25,5 +25,7 @@ routerAdmin.post("/products/:id", adminController.updateProduct);
 routerAdmin.get("/orders", adminController.orders);
 routerAdmin.get("/orders/:id", adminController.orderDetail);
 routerAdmin.post("/orders/:id/status", adminController.updateOrder);
+routerAdmin.get("/messages", adminController.messages);
+routerAdmin.post("/messages/:id/read", adminController.markMessageRead);
 
 export default routerAdmin;

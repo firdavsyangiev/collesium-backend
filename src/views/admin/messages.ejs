@@ -1,0 +1,30 @@
+<%- include("includes/header") %>
+<header class="admin-page-heading">
+  <span>CUSTOMER SUPPORT / INBOX</span>
+  <h1>MESSAGES</h1>
+</header>
+<% if (query.error) { %><p class="admin-error"><%= query.error %></p><% } %>
+
+<section class="admin-stats message-stats">
+  <article class="stat-card warning"><span>NEW MESSAGES</span><strong><%= newCount %></strong><small>WAITING FOR RESPONSE</small></article>
+  <a class="stat-card quick" href="/admin/messages"><span>VIEW</span><strong>ALL MESSAGES</strong><small>OPEN FULL INBOX <span class="material-symbols-outlined">mail</span></small></a>
+  <a class="stat-card active" href="/admin/messages?contactStatus=READ"><span>ARCHIVE</span><strong>READ</strong><small>PREVIOUS MESSAGES</small></a>
+</section>
+
+<section class="message-list">
+  <% messages.forEach(function(message) { %>
+    <article class="message-card <%= message.contactStatus === ContactStatus.NEW ? 'new' : '' %>">
+      <header>
+        <div><span><%= message.contactStatus %></span><h2><%= message.name %></h2><a href="mailto:<%= message.email %>"><%= message.email %></a></div>
+        <time datetime="<%= message.createdAt.toISOString() %>"><%= message.createdAt.toLocaleString("en-US") %></time>
+      </header>
+      <p><%= message.message %></p>
+      <footer>
+        <a class="admin-action" href="mailto:<%= message.email %>?subject=Re%3A%20Collesium%20support">REPLY BY EMAIL</a>
+        <% if(message.contactStatus === ContactStatus.NEW) { %><form method="post" action="/admin/messages/<%= message._id %>/read"><button class="admin-button primary" type="submit">MARK AS READ</button></form><% } %>
+      </footer>
+    </article>
+  <% }) %>
+  <% if (!messages.length) { %><div class="admin-panel admin-empty">No contact messages found.</div><% } %>
+</section>
+<%- include("includes/footer") %>
