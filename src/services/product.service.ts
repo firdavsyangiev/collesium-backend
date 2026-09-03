@@ -104,8 +104,14 @@ class ProductService {
         input.productCollection !== ProductCollection.APPAREL
       ) input.productSize = ProductSize.ONE_SIZE;
 
-      if (input.productCollection !== ProductCollection.NUTRITION)
+      if (input.productCollection === ProductCollection.NUTRITION) {
+        const productVolume = Number(input.productVolume);
+        if (!Number.isFinite(productVolume) || productVolume < 0.01 || productVolume > 100)
+          throw new AppError(400, "Enter a nutrition volume between 0.01 and 100 kg");
+        input.productVolume = productVolume;
+      } else {
         delete input.productVolume;
+      }
 
       return (await this.productModel.create(input)).toObject() as Product;
     } catch (error) {

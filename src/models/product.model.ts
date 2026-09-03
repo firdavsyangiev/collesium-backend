@@ -3,7 +3,6 @@ import {
   ProductCollection,
   ProductSize,
   ProductStatus,
-  ProductVolume,
 } from "../types/product";
 
 const productSchema = new Schema(
@@ -28,7 +27,8 @@ const productSchema = new Schema(
     },
     productVolume: {
       type: Number,
-      enum: ProductVolume,
+      min: 0.01,
+      max: 100,
     },
     productDesc: { type: String, required: true },
     productImages: { type: [String], default: [] },

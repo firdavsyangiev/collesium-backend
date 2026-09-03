@@ -36,14 +36,6 @@ export enum ProductSize {
   SHOE_46 = "46",
 }
 
-export enum ProductVolume {
-  HALF = 0.5,
-  ONE = 1,
-  ONE_POINT_TWO = 1.2,
-  ONE_POINT_FIVE = 1.5,
-  TWO = 2,
-}
-
 export interface Product {
   _id: Types.ObjectId;
   productStatus: ProductStatus;
@@ -52,7 +44,7 @@ export interface Product {
   productPrice: number;
   productLeftCount: number;
   productSize: ProductSize;
-  productVolume?: ProductVolume;
+  productVolume?: number;
   productDesc: string;
   productImages: string[];
   productView: number;
@@ -66,7 +58,7 @@ export interface ProductInput {
   productPrice: number;
   productLeftCount: number;
   productSize?: ProductSize;
-  productVolume?: ProductVolume;
+  productVolume?: number;
   productDesc: string;
   productImages?: string[];
 }
