@@ -3,7 +3,7 @@ import { MulterError } from "multer";
 import mongoose from "mongoose";
 import AppError from "./app-error";
 
-const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
+const errorHandler: ErrorRequestHandler = (error, req, res, _next) => {
   let statusCode = 500;
   let message = "Internal server error";
 
@@ -19,6 +19,10 @@ const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   } else if ((error as { code?: number })?.code === 11000) {
     statusCode = 409;
     message = "A record with this value already exists";
+  }
+
+  if (statusCode === 500) {
+    console.error(`Unhandled error on ${req.method} ${req.originalUrl}:`, error);
   }
 
   res.status(statusCode).json({

@@ -1,4 +1,4 @@
-import mongoose, { Types } from "mongoose";
+import mongoose from "mongoose";
 import OrderItemModel from "../models/order-item.model";
 import OrderModel from "../models/order.model";
 import ProductModel from "../models/product.model";
@@ -17,7 +17,7 @@ class OrderService {
 
     const quantities = new Map<string, number>();
     for (const item of input) {
-      if (!Types.ObjectId.isValid(item.productId))
+      if (!mongoose.Types.ObjectId.isValid(item.productId))
         throw new AppError(400, "Invalid product id");
       if (!Number.isInteger(item.itemQuantity) || item.itemQuantity < 1)
         throw new AppError(400, "Item quantity must be a positive integer");
@@ -86,11 +86,11 @@ class OrderService {
 
   public async getOrders(ownerId: string | null, inquiry: OrderInquiry): Promise<Order[]> {
     const match: Record<string, unknown> = {};
-    if (ownerId) match.memberId = new Types.ObjectId(ownerId);
+    if (ownerId) match.memberId = new mongoose.Types.ObjectId(ownerId);
     if (inquiry.memberId) {
-      if (!Types.ObjectId.isValid(inquiry.memberId))
+      if (!mongoose.Types.ObjectId.isValid(inquiry.memberId))
         throw new AppError(400, "Invalid member id");
-      match.memberId = new Types.ObjectId(inquiry.memberId);
+      match.memberId = new mongoose.Types.ObjectId(inquiry.memberId);
     }
     match.orderStatus = inquiry.orderStatus ?? { $ne: OrderStatus.DELETE };
 
@@ -119,7 +119,8 @@ class OrderService {
   }
 
   public async cancelOrder(memberId: string, orderId: string): Promise<Order> {
-    if (!Types.ObjectId.isValid(orderId)) throw new AppError(400, "Invalid order id");
+    if (!mongoose.Types.ObjectId.isValid(orderId))
+      throw new AppError(400, "Invalid order id");
     const session = await mongoose.startSession();
     session.startTransaction();
     try {
@@ -152,7 +153,8 @@ class OrderService {
   }
 
   public async updateOrderStatus(orderId: string, status: OrderStatus): Promise<Order> {
-    if (!Types.ObjectId.isValid(orderId)) throw new AppError(400, "Invalid order id");
+    if (!mongoose.Types.ObjectId.isValid(orderId))
+      throw new AppError(400, "Invalid order id");
     if (!Object.values(OrderStatus).includes(status))
       throw new AppError(400, "Invalid order status");
     const current = await OrderModel.findById(orderId).lean();
