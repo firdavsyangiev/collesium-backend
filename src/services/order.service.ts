@@ -99,7 +99,7 @@ class OrderService {
   public async getOrders(ownerId: string | null, inquiry: OrderInquiry): Promise<Order[]> {
     const match: Record<string, unknown> = {};
     if (ownerId) match.memberId = new mongoose.Types.ObjectId(ownerId);
-    if (inquiry.memberId) {
+    if (!ownerId && inquiry.memberId) {
       if (!mongoose.Types.ObjectId.isValid(inquiry.memberId))
         throw new AppError(400, "Invalid member id");
       match.memberId = new mongoose.Types.ObjectId(inquiry.memberId);

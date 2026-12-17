@@ -56,7 +56,7 @@ class ProductService {
 
     return (await this.productModel
       .find(match)
-      .sort({ [inquiry.order]: inquiry.direction })
+      .sort({ [inquiry.order]: inquiry.direction, _id: 1 })
       .skip((inquiry.page - 1) * inquiry.limit)
       .limit(inquiry.limit)
       .lean()
@@ -84,7 +84,7 @@ class ProductService {
   }
 
   public async getAllProducts(): Promise<Product[]> {
-    return (await this.productModel.find().sort({ createdAt: -1 }).lean().exec()) as Product[];
+    return (await this.productModel.find().sort({ createdAt: -1, _id: 1 }).lean().exec()) as Product[];
   }
 
   public async createProduct(input: ProductInput): Promise<Product> {

@@ -58,7 +58,6 @@ export interface TopBuyer {
   memberNick: string;
   memberImage?: string;
   orderCount: number;
-  totalSpent: number;
 }
 
 export interface ExtendedRequest extends Request {
